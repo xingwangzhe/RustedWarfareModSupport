@@ -1,0 +1,43 @@
+name: Publish released VSIX to Marketplace
+
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["Build and release VSIX"]
+    types: [completed]
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    if: github.ref_name == 'rustedwarfare-1.15' && (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    concurrency: marketplace-publish
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - run: bun install --frozen-lockfile --ignore-scripts
+      - name: Publish verified GitHub Release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          version=$(jq -r .version package.json)
+          asset="rustedwarfaremodsupport-$version.vsix"
+          tag="v$version"
+          if [[ -n "$BUILD_SHA" && "$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/$tag" --jq ".[] | select(.ref == \"refs/tags/$tag\") | .object.sha")" != "$BUILD_SHA" ]]; then
+            echo "This build did not release $tag."
+            exit 0
+          fi
+          digest=$(gh release view "$tag" --json assets | jq -er --arg name "$asset" '.assets[] | select(.name==$name) | .digest | select(startswith("sha256:"))')
+          gh release download "$tag" --pattern "$asset"
+          echo "${digest#sha256:}  $asset" | sha256sum --check
+          bunx --no-install vsce publish --oidc --packagePath "$asset" --skip-duplicate
