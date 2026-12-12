@@ -8,6 +8,25 @@
 - 节名反查复用文档索引。颜色和图片装饰只扫描可见行，属性补全文档按需生成。
 - 使用 Bun 更新依赖，桌面扩展改为原生 ESM。发布 CI 对照固定 MCP 版本并在 VS Code 1.125.0 中测试打包产物。
 
+### 依赖版本 / Dependencies
+
+以下为 Bun 锁文件从 v1.9.59 到 v1.10.0 的实际解析版本。
+
+| 依赖          | v1.9.59     | v1.10.0            |
+| ------------- | ----------- | ------------------ |
+| jszip         | 3.10.1      | 3.10.2             |
+| vite          | 8.2.0       | 8.4.2              |
+| vitest        | 4.1.10      | 5.1.2              |
+| knip          | 6.32.0      | 6.55.0             |
+| oxfmt         | 0.62.0      | 0.82.0             |
+| oxlint        | 1.77.0      | 1.97.0             |
+| @types/node   | 26.1.2      | 26.6.12            |
+| @types/vscode | 1.125.0     | 1.150.0            |
+| 打包工具      | vsce 2.15.0 | @vscode/vsce 4.1.1 |
+| typescript    | 7.0.2       | 7.0.2              |
+
+新增开发依赖：`@types/bun@1.4.5`、`@vscode/test-electron@3.1.0`、`vscode-oniguruma@2.0.1`、`vscode-textmate@9.4.1`。打包工具的间接依赖 `minimatch` 锁定为 11.0.12。最低支持的 VS Code 版本仍为 1.125.0。
+
 ### Notes
 
 - Schema-aware completions, highlighting, formatting and diagnostics follow the pinned rw-modding-mcp reference. Manifest sections, template inheritance and local references have dedicated editor support.
