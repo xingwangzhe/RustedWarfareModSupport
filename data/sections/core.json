@@ -273,6 +273,14 @@
       "example": "displayText: Custom Tank"
     },
     {
+      "name": "displayText_zh",
+      "type": "LocaleString",
+      "description": "data.sections.core.displayText",
+      "version": "default",
+      "isOutdated": false,
+      "example": "displayText_zh: 巡逻车"
+    },
+    {
       "name": "displayText_es",
       "type": "string",
       "description": "data.sections.core.displayText_es",
@@ -287,6 +295,14 @@
       "version": "default",
       "isOutdated": false,
       "example": "displayDescription: -Fast movement\\n-Light damage"
+    },
+    {
+      "name": "displayDescription_zh",
+      "type": "LocaleString",
+      "description": "data.sections.core.displayDescription",
+      "version": "default",
+      "isOutdated": false,
+      "example": "displayDescription_zh: 侦察附近区域。"
     },
     {
       "name": "displayDescription_es",
@@ -578,7 +594,7 @@
     },
     {
       "name": "defineUnitMemory",
-      "type": "",
+      "type": "defineUnitMemory",
       "description": "data.sections.core.defineUnitMemory",
       "version": "1.15",
       "isOutdated": false,
@@ -1201,14 +1217,6 @@
       "example": "action_1_whenBuilding_cannotMove: true"
     },
     {
-      "name": "canBuild_#_name/pos/isLocked",
-      "type": "string",
-      "description": "data.sections.core.canBuild_#_name/pos/isLocked",
-      "version": "default",
-      "isOutdated": true,
-      "example": "canBuild_1_name: tank"
-    },
-    {
       "name": "canBuild_#_name",
       "type": "string",
       "description": "data.sections.core.canBuild_#_name",
@@ -1479,22 +1487,6 @@
       "version": "1.15",
       "isOutdated": false,
       "example": "@memory fish:unit"
-    },
-    {
-      "name": "defineUnitMemory: boolean nukeActive, boolean laserReady, float experience, unit nextTarget, unit homeBase, string customText",
-      "type": "defineUnitMemory",
-      "description": "data.sections.core.defineUnitMemory",
-      "version": "1.15",
-      "isOutdated": false,
-      "example": "defineUnitMemory: boolean nukeActive, boolean laserReady, float experience, unit nextTarget, unit homeBase, string customText"
-    },
-    {
-      "name": "defineUnitMemory: unit[] squad, float[] mango",
-      "type": "defineUnitMemory",
-      "description": "data.sections.core.defineUnitMemory",
-      "version": "1.15p11",
-      "isOutdated": false,
-      "example": "defineUnitMemory: unit[] squad, float[] mango"
     }
   ]
 }

@@ -38,7 +38,7 @@ export function createLogicBooleanSelfMethodHover(method: string): vscode.Hover 
     const valuePath = path.join(extensionPath, "data", "value", "logicboolean.json");
     const valueData = loadJsonCached<LogicBooleanData>(valuePath);
 
-    // 查找匹配的方法（模糊匹配：支持有无()与前缀）
+    // 查找匹配的方法（忽略大小写和调用参数）
     const methodPart = method.startsWith("self.") ? method.substring(5) : method;
     const methodBase = normalize(methodPart);
 
@@ -47,11 +47,7 @@ export function createLogicBooleanSelfMethodHover(method: string): vscode.Hover 
       const normalizedItemName = normalize(itemName);
       const normalizedSelfTarget = `self.${methodBase}`;
 
-      // 允许：完整匹配、前缀匹配、以及 itemName 带额外链式后缀
-      const isMatched =
-        normalizedItemName === normalizedSelfTarget ||
-        normalizedItemName.startsWith(normalizedSelfTarget) ||
-        normalizedSelfTarget.startsWith(normalizedItemName);
+      const isMatched = normalizedItemName === normalizedSelfTarget;
 
       if (isMatched) {
         const hoverContent = new vscode.MarkdownString();

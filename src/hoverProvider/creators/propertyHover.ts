@@ -1,14 +1,7 @@
 import * as vscode from "vscode";
-import * as fs from "fs";
-import * as path from "path";
-import { getExtensionPath } from "@/common/extensionPaths";
-import { loadJsonCached } from "@/common/dataCache";
-import { getBaseSectionName } from "@/dataProcessor";
-import { SectionProperty } from "@/common/types";
+import { lookupHoverProperty } from "@/hoverProvider/propertyLookup";
+import { HoverDetectors } from "@/hoverProvider/detectors";
 import { t } from "@/translationManager";
-
-/** 语言键正则：匹配 key_zh / key_en 等格式 */
-const LANGUAGE_KEY_REGEX = /^(.+)_([a-z]{2})$/;
 
 /**
  * 属性悬停创建器
@@ -27,40 +20,8 @@ export class PropertyHoverCreator {
     propertyName: string,
     originalName?: string,
   ): vscode.Hover | null {
-    // 如果是语言键，使用原始名称查找属性信息
-    const lookupName = originalName || propertyName;
-
     try {
-      // 获取节的基本名称（统一走 matchBaseSection：leg_/arm_ → leg_arm 等）
-      const baseSectionName = getBaseSectionName(sectionName);
-
-      // 获取扩展的实际路径（带缓存）
-      const extensionPath = getExtensionPath();
-      if (!extensionPath) {
-        console.error("Cannot find extension");
-        return null;
-      }
-
-      const sectionPath = path.join(extensionPath, "data", "sections", `${baseSectionName}.json`);
-
-      // 检查是否存在语言特定的文件
-      const localizedPath = path.join(
-        extensionPath,
-        "data",
-        "sections",
-        vscode.env.language,
-        `${baseSectionName}.json`,
-      );
-      const finalPath = fs.existsSync(localizedPath) ? localizedPath : sectionPath;
-
-      if (!fs.existsSync(finalPath)) {
-        console.warn(`Section file not found: ${finalPath}`);
-        return null;
-      }
-
-      const sectionData = loadJsonCached<{ data: SectionProperty[] }>(finalPath);
-      const property = sectionData.data.find((p: SectionProperty) => p.name === lookupName);
-
+      const property = lookupHoverProperty(sectionName, propertyName, originalName);
       if (!property) {
         return null;
       }
@@ -73,7 +34,7 @@ export class PropertyHoverCreator {
 
       // 如果是语言键，添加语言信息
       if (originalName) {
-        const languageKeyInfo = PropertyHoverCreator.parseLanguageKey(propertyName);
+        const languageKeyInfo = HoverDetectors.parseLanguageKey(propertyName);
         if (languageKeyInfo) {
           hoverContent.appendMarkdown(
             `**${t("Language")}:** ${languageKeyInfo.languageCode.toUpperCase()} (${t("ISO 639-1")})\n\n`,
@@ -130,26 +91,5 @@ export class PropertyHoverCreator {
       console.error(`Error reading ${sectionName}.json:`, error);
       return null;
     }
-  }
-
-  /**
-   * 解析语言键
-   * @param keyName 键名
-   * @returns 语言键信息或null
-   */
-  private static parseLanguageKey(
-    keyName: string,
-  ): { baseName: string; languageCode: string } | null {
-    const match = keyName.match(LANGUAGE_KEY_REGEX);
-
-    if (match) {
-      const [, baseName, languageCode] = match;
-      return {
-        baseName,
-        languageCode: languageCode.toLowerCase(),
-      };
-    }
-
-    return null;
   }
 }

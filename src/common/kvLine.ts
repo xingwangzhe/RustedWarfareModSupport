@@ -1,13 +1,6 @@
-/**
- * INI 键值行解析工具
- * 统一了 colorPropertyDecorator / imagePropertyDecorator / iniFormatter 三处的键值正则。
- */
-
-/** 键值行正则：捕获 前导空白 / 键 / 分隔符(=或:) / 值 / 注释 */
-export const KV_LINE_REGEX = /^(\s*)([^=:#]+?)(\s*[:=])(\s*)(.*?)(\s*)([;#].*)?$/;
-
-/** 属性行检测正则（供装饰器用）：键必须是合法标识符，值非空 */
-export const PROPERTY_LINE_REGEX = /^\s*([a-zA-Z_][a-zA-Z0-9_]*)\s*:\s*(.+)$/;
+/** Shared physical-line syntax used by editor providers. */
+export const KV_LINE_REGEX = /^(\s*)(?![\s;#[])([^=:#;]+)([:=])(\s*)(.*)$/;
+export const PROPERTY_LINE_REGEX = /^\s*([a-zA-Z_][a-zA-Z0-9_]*)\s*[:=]\s*(.+)$/;
 
 export interface KvLineMatch {
   leading: string;
@@ -17,18 +10,74 @@ export interface KvLineMatch {
   comment: string;
 }
 
-/** 解析一行 INI 键值文本；非键值行返回 null */
-export function parseKvLine(line: string): KvLineMatch | null {
-  const m = line.match(KV_LINE_REGEX);
-  if (!m) {
+export function parseSectionHeader(line: string): string | null {
+  const match = /^\s*\[([^[\]]+)\]\s*$/.exec(line);
+  return match?.[1].trim() || null;
+}
+
+export function parseKvLineWithOffsets(line: string) {
+  const match = KV_LINE_REGEX.exec(line);
+  if (!match) {
     return null;
   }
-  const separator = (m[3] || "=").match(/[:=]/)?.[0] as "=" | ":" | undefined;
+  const [, leading, rawKey, delimiter, space, raw] = match;
+  const key = rawKey.trimEnd();
+  const separator = delimiter.trim() as ":" | "=";
+  const valueStart = leading.length + rawKey.length + delimiter.length + space.length;
+  // The engine reads inline # and ; as part of the value, including directive values.
+  const value = raw.trimEnd();
   return {
-    leading: m[1] || "",
-    key: m[2] || "",
-    separator: separator ?? "=",
-    value: m[5] || "",
-    comment: m[7] || "",
+    kv: { leading, key, separator, value, comment: "" },
+    valueStart,
+    valueEnd: valueStart + value.length,
   };
+}
+
+export function parseKvLine(line: string): KvLineMatch | null {
+  return parseKvLineWithOffsets(line)?.kv ?? null;
+}
+
+/** Scan in document order. Block contents keep their exact physical text. */
+export class IniLineScanner {
+  private inBlock = false;
+  private inCommentSection = false;
+  private valueOpeningLine?: number;
+
+  scan(
+    line: string,
+    lineNumber?: number,
+  ): { section: string | null; literal: boolean; valueOpener?: number } {
+    if (this.inBlock) {
+      const valueOpener = this.valueOpeningLine;
+      if (hasOddDelimiterCount(line)) {
+        this.inBlock = false;
+        this.valueOpeningLine = undefined;
+      }
+      return { section: null, literal: true, valueOpener };
+    }
+
+    const section = parseSectionHeader(line);
+    if (section !== null) {
+      this.inCommentSection = section === "comment" || section.startsWith("comment_");
+      return { section, literal: false };
+    }
+    if (!line.includes('"""') || /^\s*#/.test(line)) {
+      return { section: null, literal: this.inCommentSection };
+    }
+
+    this.inBlock = hasOddDelimiterCount(line);
+    const literal = this.inCommentSection || line.trimStart().startsWith('"""');
+    if (this.inBlock && !literal && parseKvLine(line)) {
+      this.valueOpeningLine = lineNumber;
+    }
+    return { section: null, literal };
+  }
+}
+
+function hasOddDelimiterCount(line: string): boolean {
+  let odd = false;
+  for (let i = line.indexOf('"""'); i !== -1; i = line.indexOf('"""', i + 3)) {
+    odd = !odd;
+  }
+  return odd;
 }

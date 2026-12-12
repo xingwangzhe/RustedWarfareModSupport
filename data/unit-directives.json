@@ -1,0 +1,16 @@
+{
+  "data": [
+    {
+      "name": "@copyFromSection",
+      "type": "section ref",
+      "description": "Inherit keys from the named section before applying this section’s own keys.",
+      "example": "@copyFromSection: template_common"
+    },
+    {
+      "name": "@copyFrom_skipThisSection",
+      "type": "bool",
+      "description": "Skip the matching inherited section when merging files.",
+      "example": "@copyFrom_skipThisSection: true"
+    }
+  ]
+}

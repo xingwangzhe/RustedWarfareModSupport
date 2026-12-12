@@ -85,24 +85,12 @@
       "description": "data.sections.template"
     },
     {
-      "name": "spawnUnits",
-      "description": "data.sections.spawnUnits"
-    },
-    {
-      "name": "spawnProjectiles",
-      "description": "data.sections.spawnProjectiles"
-    },
-    {
-      "name": "logicBoolean",
-      "description": "data.sections.logicBoolean"
-    },
-    {
-      "name": "prices",
-      "description": "data.sections.prices"
-    },
-    {
-      "name": "mod-info",
+      "name": "mod",
       "description": "data.sections.mod-info"
+    },
+    {
+      "name": "music",
+      "description": "Mod soundtrack"
     }
   ]
 }

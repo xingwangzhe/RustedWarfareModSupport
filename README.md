@@ -12,7 +12,7 @@ QQ:GMBOX 的 mod 群: [1006360455](https://qm.qq.com/q/3ivoMQepwA)
 
 ![Rustedwarfare](https://corrodinggames.com/images/rw-title.png)
 
-[![版本 / Version](https://img.shields.io/badge/version-1.9.59-blue)](CHANGELOG.md)
+[![版本 / Version](https://img.shields.io/badge/version-1.10.0-blue)](CHANGELOG.md)
 [![许可证 / License](https://img.shields.io/badge/license-AGPL--3.0-green.svg)](LICENSE.md)
 
 > 安装本插件前，请先更新 VS Code 到最新版本，以避免插件兼容性过期问题。
@@ -25,6 +25,10 @@ QQ:GMBOX 的 mod 群: [1006360455](https://qm.qq.com/q/3ivoMQepwA)
 A RustedWarfare mod development toolkit for VS Code, providing in-editor intelligent completions, documentation hints, code formatting, color/image previews and mod export with multi-language UI.
 
 ## 功能特性 / Features
+
+### MCP 语法支持
+
+扩展内置核对过的规则，编辑时可离线使用。打开单位文件、模板或 `mod-info.txt` 后，可按当前位置补全属性、事件和表达式。按 F12 可查看模板文件或本文件内引用的节与动作。[语法与版本说明](docs/rusted-warfare-syntax.md) · [MCP 数据来源](data/SOURCES.md)
 
 ### 智能补全 / Intelligent Completion
 

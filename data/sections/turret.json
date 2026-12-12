@@ -534,7 +534,7 @@
       "description": "data.sections.turret.shoot_flame",
       "version": "default",
       "isOutdated": false,
-      "example": "eg: shoot_flame: smoke, CUSTOM:lightFade, CUSTOM:pop*5"
+      "example": "shoot_flame: smoke"
     },
     {
       "name": "shoot_light",

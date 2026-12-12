@@ -1,5 +1,19 @@
 # 更新日志 / Changelog
 
+## [1.10.0] - 2026-12-12
+
+- 按 rw-modding-mcp 识别单位、模板和模组清单。补全区分 `[mod]`、`[music]`、命名节和表达式上下文，核对 18 个事件、27 个函数和三组封闭枚举。
+- 内存补全读取当前单位及继承模板。支持跳转到 `copyFrom` 文件和本文件内的节、动作定义。`ROOT:` 按最近的模组清单解析。
+- 统一三引号、注释、插值和属性值的识别。格式化保留值、空行和换行符。增加全角冒号、未闭合三引号和非法枚举诊断。
+- 节名反查复用文档索引。颜色和图片装饰只扫描可见行，属性补全文档按需生成。
+- 使用 Bun 更新依赖，桌面扩展改为原生 ESM。发布 CI 对照固定 MCP 版本并在 VS Code 1.125.0 中测试打包产物。
+
+### Notes
+
+- Schema-aware completions, highlighting, formatting and diagnostics follow the pinned rw-modding-mcp reference. Manifest sections, template inheritance and local references have dedicated editor support.
+- Cached section lookups, lazy completion documentation and visible-range decorations reduce work in large files.
+- The desktop extension now ships a native ES module. Release CI tests the packaged VSIX on the minimum supported VS Code version.
+
 ## [1.9.59] - 2026-08-11
 
 - 删除 core 节中已不再提供的 weaponSlots 相关属性补全项。

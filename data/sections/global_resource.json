@@ -9,6 +9,14 @@
       "example": "displayName: Gold"
     },
     {
+      "name": "displayName_zh",
+      "type": "string",
+      "description": "data.sections.global_resource.displayName",
+      "version": "default",
+      "isOutdated": false,
+      "example": "displayName_zh: 补给点数"
+    },
+    {
       "name": "displayNameShort",
       "type": "string",
       "description": "data.sections.global_resource.displayNameShort",

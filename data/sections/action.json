@@ -14,7 +14,7 @@
       "description": "data.sections.action.textPostFix",
       "version": "default",
       "isOutdated": false,
-      "example": "text: [  textPostFix: ]  textAddUnitName: unitRef self.attachment(slot=\"${slotId}\")"
+      "example": "textPostFix: !"
     },
     {
       "name": "text_{LANG}",
@@ -102,7 +102,7 @@
       "description": "data.sections.action.unitShownInUI",
       "version": "1.13.3",
       "isOutdated": false,
-      "example": "eg: unitShownInUI: unitRef self.transporting(slot=0)  or  unitShownInUI: heavyTank"
+      "example": "unitShownInUI: heavyTank"
     },
     {
       "name": "guiBuildUnit",
@@ -782,7 +782,7 @@
       "description": "data.sections.action.spawnUnits",
       "version": "1.13.3",
       "isOutdated": false,
-      "example": "eg: spawnUnits: heavyTank, tank*5, hoverTank(offsetX=10)"
+      "example": "spawnUnits: builder*2"
     },
     {
       "name": "produceUnits",
@@ -1439,6 +1439,14 @@
       "version": "1.13.3",
       "isOutdated": false,
       "example": "showMessageToAllPlayers: %{self.playerName} has captured a point"
+    },
+    {
+      "name": "showMessageToAllPlayers_zh",
+      "type": "string",
+      "description": "data.sections.action.showMessageToAllPlayers",
+      "version": "1.13.3",
+      "isOutdated": false,
+      "example": "showMessageToAllPlayers_zh: 补给已到达。"
     },
     {
       "name": "showMessageToAllEnemyPlayers",

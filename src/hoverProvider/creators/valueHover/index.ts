@@ -1,10 +1,10 @@
 import * as vscode from "vscode";
-import { HoverUtils } from "@/hoverProvider/utils";
-import { resolveImagePath } from "@/common/imagePathResolver";
+import { parseKvLine } from "@/common/kvLine";
+import { lookupHoverProperty } from "@/hoverProvider/propertyLookup";
+import { resolveModFile } from "@/common/imagePathResolver";
 import { createImageHoverFromPath } from "@/common/imageHover";
 import { PathCompatibilityUtils } from "@/common/pathCompatibility";
 import { tryParseAndPreview as tryColorPreview } from "@/common/colorUtils";
-import { PropertyHoverCreator } from "@/hoverProvider/creators/propertyHover";
 import { createBooleanValueHover } from "@/hoverProvider/creators/valueHover/booleanHover";
 import { createLogicBooleanValueHover } from "@/hoverProvider/creators/valueHover/logicBooleanHover";
 import { createValueTypeHover } from "@/hoverProvider/creators/valueHover/valueTypeHover";
@@ -31,18 +31,9 @@ export class ValueHoverCreator {
     value: string,
     originalName?: string,
   ): vscode.Hover | null {
-    // 先获取属性信息
-    const propertyHover = PropertyHoverCreator.createPropertyHover(
-      sectionName,
-      propertyName,
-      originalName,
-    );
-    if (!propertyHover) {
-      return null;
-    }
-
-    // 提取属性类型
-    const propertyType = HoverUtils.extractPropertyType(propertyHover);
+    const property = lookupHoverProperty(sectionName, propertyName, originalName);
+    const propertyType = property?.type;
+    const fullValue = parseKvLine(document.lineAt(position.line).text)?.value ?? value;
 
     debugLog(
       `[DEBUG] PropertyValueHover - propertyName: ${propertyName}, value: ${value}, extracted propertyType: ${propertyType}`,
@@ -64,15 +55,7 @@ export class ValueHoverCreator {
         ) ||
         looksLikeColorType
       ) {
-        // 提取行中完整值以支持注释去除
-        const lineTextForColor = document.lineAt(position.line).text;
-        const colonIndexForColor = lineTextForColor.indexOf(":");
-        const fullValueForColor =
-          colonIndexForColor >= 0
-            ? lineTextForColor.substring(colonIndexForColor + 1).trim()
-            : (value || "").trim();
-        const cleanedColor = fullValueForColor.replace(/#.*$/, "").trim();
-        const previewMd = tryColorPreview(cleanedColor, propertyName);
+        const previewMd = tryColorPreview(fullValue, propertyName);
         if (previewMd) {
           const md = new vscode.MarkdownString(previewMd);
           md.isTrusted = true;
@@ -86,14 +69,7 @@ export class ValueHoverCreator {
     // 如果是图片类型，则尝试生成图片预览
     if (propertyType && propertyType.toLowerCase().includes("image")) {
       try {
-        // 获取当前行冒号后的完整值文本（优于只使用传入的 word）
-        const lineText = document.lineAt(position.line).text;
-        const colonIndex = lineText.indexOf(":");
-        const fullValueText =
-          colonIndex >= 0 ? lineText.substring(colonIndex + 1).trim() : (value || "").trim();
-
-        // 移除注释部分
-        const cleaned = fullValueText.replace(/#.*$/, "").trim();
+        const cleaned = fullValue;
 
         // 使用PathCompatibilityUtils提取多个图片路径（支持逗号分隔）
         const extractedPaths = PathCompatibilityUtils.extractImagePaths(cleaned);
@@ -106,7 +82,7 @@ export class ValueHoverCreator {
             const candidate = PathCompatibilityUtils.normalizePathSeparators(pathCandidate);
 
             try {
-              const resolvedPath = resolveImagePath(candidate, document);
+              const resolvedPath = resolveModFile(candidate, document);
               if (resolvedPath) {
                 const hover = createImageHoverFromPath(resolvedPath);
                 if (hover && hover.contents) {
@@ -142,7 +118,7 @@ export class ValueHoverCreator {
 
           if (candidate) {
             try {
-              const resolvedPath = resolveImagePath(candidate, document);
+              const resolvedPath = resolveModFile(candidate, document);
               if (resolvedPath) {
                 const hover = createImageHoverFromPath(resolvedPath);
                 if (hover) {
@@ -164,6 +140,7 @@ export class ValueHoverCreator {
       case "bool":
         debugLog(`[DEBUG] PropertyValueHover - Calling createBooleanValueHover for: ${value}`);
         return createBooleanValueHover(value);
+      case "logicBoolean":
       case "LogicBoolean":
         debugLog(`[DEBUG] PropertyValueHover - Calling createLogicBooleanValueHover for: ${value}`);
         const logicBooleanResult = createLogicBooleanValueHover(value);
@@ -179,13 +156,13 @@ export class ValueHoverCreator {
         debugLog(
           `[DEBUG] PropertyValueHover - LogicBoolean failed, falling back to valueTypeHover`,
         );
-        return createValueTypeHover(propertyType, value);
+        return createValueTypeHover(propertyType, value, propertyName);
       default:
         // 对于其他类型，尝试从值类型文件中查找匹配的信息
         debugLog(
           `[DEBUG] PropertyValueHover - Calling createValueTypeHover for type: ${propertyType}, value: ${value}`,
         );
-        return createValueTypeHover(propertyType, value);
+        return createValueTypeHover(propertyType, value, propertyName);
     }
   }
 }

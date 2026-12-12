@@ -21,6 +21,11 @@
       "example": "transportUnitsRequireMovementType: LAND"
     },
     {
+      "name": "WATER",
+      "description": "data.value.movementType.WATER",
+      "example": "transportUnitsRequireMovementType: WATER"
+    },
+    {
       "name": "HOVER",
       "description": "data.value.transportunitsrequiremovementtype.hover",
       "version": "1.13.3-1.15p9",
@@ -39,10 +44,10 @@
       "example": "transportUnitsRequireMovementType: OVER_CLIFF"
     },
     {
-      "name": "OVER_WATER_CLIFF",
-      "description": "data.value.transportunitsrequiremovementtype.over_water_cliff",
+      "name": "OVER_CLIFF_WATER",
+      "description": "data.value.movementType.OVER_CLIFF_WATER",
       "version": "1.13.3-1.15p9",
-      "example": "transportUnitsRequireMovementType: OVER_WATER_CLIFF"
+      "example": "transportUnitsRequireMovementType: OVER_CLIFF_WATER"
     }
   ]
 }

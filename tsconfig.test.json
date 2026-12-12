@@ -1,17 +1,24 @@
 {
   "compilerOptions": {
-    "module": "node20",
+    "module": "preserve",
     "target": "ES2023",
     "lib": ["ES2023"],
     "strict": true,
     "noImplicitReturns": true,
     "noFallthroughCasesInSwitch": true,
-    "types": ["vitest/globals", "node"],
+    "types": ["vitest/globals", "node", "bun"],
     "noEmit": true,
     "skipLibCheck": true,
     "paths": {
       "@/*": ["./src/*"]
-    }
+    },
+    "allowImportingTsExtensions": true
   },
-  "include": ["test/**/*.test.ts", "src/**/*.ts"]
+  "include": [
+    "test/**/*.test.ts",
+    "src/**/*.ts",
+    "scripts/**/*.ts",
+    "vite.config.ts",
+    "vitest.config.ts"
+  ]
 }

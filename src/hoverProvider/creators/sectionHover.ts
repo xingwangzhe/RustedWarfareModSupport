@@ -1,5 +1,6 @@
 import * as vscode from "vscode";
 import { findSectionByName } from "@/common/dataLoader";
+import { getSectionType } from "@/common/matchRules";
 import { t } from "@/translationManager";
 /**
  * 节悬停创建器
@@ -14,7 +15,7 @@ export class SectionHoverCreator {
   public static createSectionHover(sectionName: string): vscode.Hover | null {
     try {
       // 查找匹配的节
-      const section = findSectionByName(sectionName);
+      const section = findSectionByName(getSectionType(sectionName));
       if (!section) {
         return null;
       }

@@ -1,61 +1,90 @@
 import * as vscode from "vscode";
+import { t } from "@/translationManager";
 import { HoverDetectors } from "@/hoverProvider/detectors";
 import { HoverCreators } from "@/hoverProvider/creators";
 import { measurePerf } from "@/common/perfLogger";
+import { getSectionType } from "@/common/matchRules";
+import { sectionDefinitionLines, getDocumentSectionCache } from "@/common/sectionCache";
+import {
+  allowsSection,
+  expressionValue,
+  getValueContext,
+  inQuotedString,
+} from "@/valueComple/completionContext";
 
-/**
- * RustedWarfare配置文件的悬停提供者
- * 当用户将鼠标悬停在属性或值上时，显示详细信息
- */
 export class RustedWarfareHoverProvider implements vscode.HoverProvider {
-  /**
-   * 当用户将鼠标悬停在文档上时调用
-   * @param document 当前文档
-   * @param position 鼠标位置
-   * @param token 取消令牌
-   * @returns 悬停信息或Promise
-   */
   public provideHover(
     document: vscode.TextDocument,
     position: vscode.Position,
-    _token: vscode.CancellationToken,
+    token: vscode.CancellationToken,
   ): vscode.ProviderResult<vscode.Hover> {
     return measurePerf("hover.provide", () => {
-      const line = document.lineAt(position.line);
-      const lineText = line.text;
-
-      const sectionHover = HoverDetectors.checkHoverOnSectionName(lineText, position.character);
-      if (sectionHover) {
-        return HoverCreators.createSectionHover(sectionHover.sectionName);
+      if (token.isCancellationRequested) {
+        return null;
+      }
+      const currentSection = HoverDetectors.getCurrentSection(document, position);
+      if (
+        !currentSection &&
+        !getDocumentSectionCache(document).multilineValueStarts.has(position.line)
+      ) {
+        return null;
+      }
+      const line = document.lineAt(position.line).text;
+      if (currentSection && !allowsSection(document, getSectionType(currentSection))) {
+        return null;
       }
 
-      const propertyHover = HoverDetectors.checkHoverOnPropertyName(lineText, position.character);
-      if (propertyHover) {
-        const currentSection = HoverDetectors.getCurrentSection(document, position);
-        if (currentSection) {
+      if (currentSection) {
+        const header = HoverDetectors.checkHoverOnSectionName(line, position.character);
+        if (header) {
+          return HoverCreators.createSectionHover(header.sectionName);
+        }
+
+        const key = HoverDetectors.checkHoverOnPropertyName(line, position.character);
+        if (key) {
           return HoverCreators.createPropertyHover(
             currentSection,
-            propertyHover.propertyName,
-            propertyHover.originalName,
+            key.propertyName,
+            key.originalName,
           );
         }
       }
 
-      const valueHover = HoverDetectors.checkHoverOnPropertyValue(lineText, position.character);
-      if (valueHover) {
-        const currentSection = HoverDetectors.getCurrentSection(document, position);
-        if (currentSection) {
-          return HoverCreators.createPropertyValueHover(
-            document,
-            position,
-            currentSection,
-            valueHover.propertyName,
-            valueHover.value,
-            valueHover.originalName,
-          );
+      const context = getValueContext(document, position);
+      const expression = context && expressionValue(context);
+      if (expression !== undefined) {
+        if (inQuotedString(expression) || !/[\w]/.test(line.charAt(position.character))) {
+          return null;
         }
+        const word = HoverDetectors.valueToken(line, position.character);
+        return HoverCreators.createLogicBooleanValueHover(word);
       }
-      return null;
+
+      if (!currentSection) {
+        return null;
+      }
+      const hit = HoverDetectors.checkHoverOnPropertyValue(line, position.character);
+      if (!hit) {
+        return null;
+      }
+      if (hit.propertyName === "@copyFromSection") {
+        const lineNumber = sectionDefinitionLines(document, hit.value)[0];
+        if (lineNumber !== undefined) {
+          const markdown = new vscode.MarkdownString();
+          markdown.appendCodeblock(document.lineAt(lineNumber).text, "ini");
+          markdown.appendText(t("memory.variable.line", String(lineNumber + 1)));
+          return new vscode.Hover(markdown);
+        }
+        return null;
+      }
+      return HoverCreators.createPropertyValueHover(
+        document,
+        position,
+        currentSection,
+        hit.propertyName,
+        hit.value,
+        hit.originalName,
+      );
     });
   }
 }

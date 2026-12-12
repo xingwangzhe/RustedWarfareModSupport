@@ -1,7 +1,7 @@
 import * as vscode from "vscode";
 import { BoolValueCompletionProvider } from "@/valueComple/BoolValueCompletionProvider";
 import { UnitSpawnCompletionProvider } from "@/valueComple/UnitSpawnCompletionProvider";
-import { LogicBooleanValueCompletionProvider } from "@/valueComple/LogicBooleanValueCompletionProvider";
+import { logicCompletions } from "@/valueComple/LogicBooleanValueCompletionProvider";
 import { MovementTypeValueCompletionProvider } from "@/valueComple/MovementTypeValueCompletionProvider";
 import { ImageValueCompletionProvider } from "@/valueComple/ImageValueCompletionProvider";
 import { AutoTriggerOnEventValueCompletionProvider } from "@/valueComple/AutoTriggerOnEventValueCompletionProvider";
@@ -27,83 +27,165 @@ import { AttackMovementValueCompletionProvider } from "@/valueComple/AttackMovem
 import { LayerValueCompletionProvider } from "@/valueComple/LayerValueCompletionProvider";
 import { measurePerf } from "@/common/perfLogger";
 
-type LazyProvider = () => vscode.CompletionItemProvider;
+import { BaseValueCompletionProvider } from "@/valueComple/BaseValueCompletionProvider";
+import { findNearestSection } from "@/common/sectionCache";
+import { memoryManager } from "@/memory/MemoryManager";
+import {
+  expressionValue,
+  getValueContext,
+  inQuotedString,
+  lastListItem,
+  tokenRange,
+} from "@/valueComple/completionContext";
 
-const providerFactories: LazyProvider[] = [
-  () => new BoolValueCompletionProvider(),
-  () => new UnitSpawnCompletionProvider(),
-  () => new LogicBooleanValueCompletionProvider(),
-  () => new MovementTypeValueCompletionProvider(),
-  () => new ImageValueCompletionProvider(),
-  () => new AutoTriggerOnEventValueCompletionProvider(),
-  () => new AddWaypointTypeValueCompletionProvider(),
-  () => new AutoTriggerCheckRateValueCompletionProvider(),
-  () => new OnActionsValueCompletionProvider(),
-  () => new DrawTypeValueCompletionProvider(),
-  () => new AddWaypointTargetNearestUnitTeamValueCompletionProvider(),
-  () => new FireTurretXAtGroundOnlyOverPassableTileOfValueCompletionProvider(),
-  () => new SetUnitStatsValueCompletionProvider(),
-  () => new ConvertToKeepCurrentFieldsValueCompletionProvider(),
-  () => new OnNewMapSpawnValueCompletionProvider(),
-  () => new DisplayDigitGroupingValueCompletionProvider(),
-  () => new TakeResourcesIncludeUnitsWithinRangeTeamValueCompletionProvider(),
-  () => new SearchTeamValueCompletionProvider(),
-  () => new OnlyTeamValueCompletionProvider(),
-  () => new WhenBuildingTemporarilyConvertToKeepFieldsValueCompletionProvider(),
-  () => new DisplayTypeValueCompletionProvider(),
-  () => new TransportUnitsRequireMovementTypeValueCompletionProvider(),
-  () => new TeamColoringModeValueCompletionProvider(),
-  () => new DrawLayerValueCompletionProvider(),
-  () => new AttackMovementValueCompletionProvider(),
-  () => new LayerValueCompletionProvider(),
-];
+const enums = new Map<string, BaseValueCompletionProvider>([
+  ["movementType", new MovementTypeValueCompletionProvider()],
+  ["autoTriggerOnEvent", new AutoTriggerOnEventValueCompletionProvider()],
+  ["addWaypoint_type", new AddWaypointTypeValueCompletionProvider()],
+  ["autoTriggerCheckRate", new AutoTriggerCheckRateValueCompletionProvider()],
+  ["onActions", new OnActionsValueCompletionProvider()],
+  ["drawType", new DrawTypeValueCompletionProvider()],
+  [
+    "addWaypoint_target_nearestUnit_team",
+    new AddWaypointTargetNearestUnitTeamValueCompletionProvider(),
+  ],
+  [
+    "fireTurretXAtGround_onlyOverPassableTileOf",
+    new FireTurretXAtGroundOnlyOverPassableTileOfValueCompletionProvider(),
+  ],
+  ["setUnitStats", new SetUnitStatsValueCompletionProvider()],
+  ["convertTo_keepCurrentFields", new ConvertToKeepCurrentFieldsValueCompletionProvider()],
+  ["onNewMapSpawn", new OnNewMapSpawnValueCompletionProvider()],
+  ["displayDigitGrouping", new DisplayDigitGroupingValueCompletionProvider()],
+  [
+    "takeResources_includeUnitsWithinRange_team",
+    new TakeResourcesIncludeUnitsWithinRangeTeamValueCompletionProvider(),
+  ],
+  ["searchTeam", new SearchTeamValueCompletionProvider()],
+  ["onlyTeam", new OnlyTeamValueCompletionProvider()],
+  [
+    "whenBuilding_temporarilyConvertTo_keepFields",
+    new WhenBuildingTemporarilyConvertToKeepFieldsValueCompletionProvider(),
+  ],
+  ["displayType", new DisplayTypeValueCompletionProvider()],
+  [
+    "transportUnitsRequireMovementType",
+    new TransportUnitsRequireMovementTypeValueCompletionProvider(),
+  ],
+  ["teamColoringMode", new TeamColoringModeValueCompletionProvider()],
+  ["drawLayer", new DrawLayerValueCompletionProvider()],
+  ["attackMovement", new AttackMovementValueCompletionProvider()],
+  ["layer", new LayerValueCompletionProvider()],
+]);
+const bool = new BoolValueCompletionProvider();
+const image = new ImageValueCompletionProvider();
+const spawn = new UnitSpawnCompletionProvider();
+const spawnProperties = new Set([
+  "spawnUnits",
+  "spawnUnit",
+  "produceUnits",
+  "addUnitsIntoTransport",
+  "attachments_addNewUnits",
+  "spawnProjectilesOnCreate",
+  "spawnProjectilesOnEndOfLife",
+  "spawnProjectilesOnExplode",
+]);
+
+async function referenceItems(
+  document: vscode.TextDocument,
+  position: vscode.Position,
+  families: readonly string[],
+  value: string,
+) {
+  const names = new Set<string>();
+  for (const section of (await memoryManager.getUnitSymbols(document)).sections.keys()) {
+    if (
+      !families.length &&
+      section !== findNearestSection(document, position) &&
+      !/^comment(?:_|$)/.test(section)
+    ) {
+      names.add(section);
+    }
+    for (const family of families) {
+      if (section.startsWith(family + "_")) {
+        names.add(section.slice(family.length + 1));
+      }
+    }
+  }
+  const typed = lastListItem(value).trimStart();
+  const range = tokenRange(document, position, position.character - typed.length);
+  return [...names]
+    .filter((name) => name.toLowerCase().startsWith(typed.toLowerCase()))
+    .map((name) => {
+      const item = new vscode.CompletionItem(name, vscode.CompletionItemKind.Reference);
+      item.range = range;
+      return item;
+    });
+}
 
 export class ValueCompletionProvider implements vscode.CompletionItemProvider {
-  private providers: vscode.CompletionItemProvider[] | null = null;
-
-  private ensureProviders(): vscode.CompletionItemProvider[] {
-    if (!this.providers) {
-      this.providers = providerFactories.map((factory) => factory());
-    }
-    return this.providers;
-  }
-
   provideCompletionItems(
     document: vscode.TextDocument,
     position: vscode.Position,
     token: vscode.CancellationToken,
-    context: vscode.CompletionContext,
-  ): vscode.ProviderResult<vscode.CompletionItem[] | vscode.CompletionList> {
-    return measurePerf("completion.values", () => {
-      const completions: vscode.CompletionItem[] = [];
-      const activeProviders = this.ensureProviders();
-
-      for (const provider of activeProviders) {
-        try {
-          const providerCompletions = provider.provideCompletionItems(
-            document,
-            position,
-            token,
-            context,
-          );
-          if (providerCompletions) {
-            if (Array.isArray(providerCompletions)) {
-              completions.push(...providerCompletions);
-            } else if ("items" in providerCompletions) {
-              completions.push(...providerCompletions.items);
-            }
-          }
-        } catch (error) {
-          console.error(
-            "ValueCompletionProvider: Error calling provider=",
-            provider.constructor.name,
-            "error=",
-            error,
-          );
-        }
+  ) {
+    return measurePerf("completion.values", async () => {
+      if (token.isCancellationRequested) {
+        return [];
+      }
+      const ctx = getValueContext(document, position);
+      if (!ctx) {
+        return [];
+      }
+      const { property, section, value, type } = ctx;
+      if (section.startsWith("hiddenAction_") && property === "isVisible") {
+        return [new vscode.CompletionItem("false", vscode.CompletionItemKind.Value)];
+      }
+      if (spawnProperties.has(property)) {
+        return spawn.complete(document, position, property, section);
+      }
+      if ((property === "copyFrom" && section === "core") || /\bimages?\b/i.test(type)) {
+        return image.complete(document, position, property, section);
+      }
+      if (property === "defineUnitMemory") {
+        const word = lastListItem(value).trimStart();
+        return memoryManager
+          .getSupportedTypes()
+          .filter((type) => type.startsWith(word))
+          .map((type) => new vscode.CompletionItem(type, vscode.CompletionItemKind.TypeParameter));
+      }
+      const expression = expressionValue(ctx);
+      if (expression !== undefined) {
+        return logicCompletions(document, position, expression);
+      }
+      if (inQuotedString(value)) {
+        return [];
       }
 
-      return completions;
+      if (property === "@copyFromSection") {
+        return referenceItems(document, position, [], value);
+      }
+      if (/^action (?:refs?|ids)$/i.test(type)) {
+        return referenceItems(document, position, ["action", "hiddenAction"], value);
+      }
+      if (/^projectile ref$/i.test(type)) {
+        return referenceItems(document, position, ["projectile"], value);
+      }
+      if (/^turret(?: ref)?$/i.test(type)) {
+        return referenceItems(document, position, ["turret"], value);
+      }
+      if (/^animation (?:id|ref)$/i.test(type)) {
+        return referenceItems(document, position, ["animation"], value);
+      }
+
+      let handler = enums.get(property);
+      if (!handler && /^bool(?:ean)?$/i.test(type)) {
+        handler = bool;
+      }
+      if (!handler && type === "movementTypes") {
+        handler = enums.get("movementType");
+      }
+      return (await handler?.complete(document, position, property, section)) ?? [];
     });
   }
 }

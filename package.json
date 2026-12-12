@@ -1,7 +1,7 @@
 {
   "name": "rustedwarfaremodsupport",
   "displayName": "RustedWarfare Mod Support",
-  "version": "1.9.59",
+  "version": "1.10.0",
   "description": "RustedWarfare 模组开发工具，提供编辑器内的智能补全、文档提示、代码格式化、颜色/图片预览与 Mod 导出。支持 INI 文件的属性自动补全、逻辑布尔表达式补全、单位生成补全，多语言翻译支持，助力 RustedWarfare mod 开发。A RustedWarfare mod development toolkit with intelligent completions, documentation hints, INI formatting, color/image previews and mod export for VS Code.",
   "categories": [
     "Formatters",
@@ -34,9 +34,10 @@
     "url": "https://github.com/xingwangzhe/RustedWarfareModSupport.git"
   },
   "publisher": "xingwangzhe",
+  "type": "module",
   "main": "./dist/extension.js",
   "scripts": {
-    "merge-translations": "bun merge.js",
+    "merge-translations": "bun run scripts/mergeTranslations.ts",
     "generate-syntax": "bun scripts/generateSyntax.js",
     "assets": "bun run --parallel merge-translations generate-syntax",
     "check:types": "bun run check:types:prod && bun run check:types:test",
@@ -56,31 +57,39 @@
     "dev": "bun run --sequential assets build",
     "dev:watch": "bun run watch",
     "package": "bun run --sequential assets check:types lint build fmt:check",
-    "package:vsix": "bun run --sequential package vsce:package",
-    "publish:vsix": "bun run --sequential package vsce:publish",
-    "vsce:package": "vsce package",
-    "vsce:publish": "vsce publish",
+    "package:vsix": "bun run vsce:package",
+    "publish:vsix": "bun run vsce:publish",
+    "vsce:package": "bun run package && vsce package --no-dependencies --githubBranch rustedwarfare-1.15",
+    "vsce:publish": "bun run package && vsce publish --no-dependencies --githubBranch rustedwarfare-1.15",
     "compile-tests": "tsc -p tsconfig.test.json --noEmit",
     "watch-tests": "tsc -p tsconfig.test.json --watch --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
     "knip": "knip",
     "knip:trace": "knip --trace --trace-dependency --trace-file",
-    "vscode:prepublish": "bun run package"
+    "test:host": "bun run scripts/testHost.ts",
+    "check:mcp": "bun run scripts/checkMcp.ts"
   },
   "dependencies": {
-    "jszip": "^3.10.1"
+    "jszip": "^3.10.2"
   },
   "devDependencies": {
-    "@types/node": "^26.1.2",
+    "@types/bun": "^1.4.5",
+    "@types/node": "^26.6.12",
     "@types/vscode": "^1.125.0",
-    "knip": "^6.0.0",
-    "oxfmt": "^0.62.0",
-    "oxlint": "^1.77.0",
+    "@vscode/test-electron": "^3.1.0",
+    "@vscode/vsce": "^4.1.1",
+    "knip": "^6.55.0",
+    "oxfmt": "^0.82.0",
+    "oxlint": "^1.97.0",
     "typescript": "^7.0.2",
-    "vite": "^8.2.0",
-    "vitest": "^4.1.10",
-    "vsce": "^2.15.0"
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2",
+    "vscode-oniguruma": "^2.0.1",
+    "vscode-textmate": "^9.4.1"
+  },
+  "overrides": {
+    "minimatch": "^11.0.12"
   },
   "l10n": "./translation",
   "contributes": {
@@ -193,6 +202,7 @@
     }
   },
   "activationEvents": [
+    "onLanguage:ini",
     "onStartupFinished"
   ],
   "icon": "favicon.png",

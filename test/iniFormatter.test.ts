@@ -8,16 +8,16 @@ describe("conservativeFormatIni", () => {
     expect(out).toBe("[core]\nname: mymod\nhealth: 100\n");
   });
 
-  it("保留注释并规范为单空格", () => {
+  it("值内井号和空格保持原样", () => {
     const input = "[core]\nname: mymod   # 注释\n";
     const out = conservativeFormatIni(input);
-    expect(out).toContain("name: mymod # 注释");
+    expect(out).toContain("name: mymod   # 注释");
   });
 
-  it("保留节之间空行并清除节内空行", () => {
+  it("保留节间和节内空行", () => {
     const input = "[core]\n\n\nhealth: 100\n\n[turret]\ndamage: 25\n";
     const out = conservativeFormatIni(input);
-    expect(out).toBe("[core]\nhealth: 100\n\n[turret]\ndamage: 25\n");
+    expect(out).toBe(input);
   });
 
   it("节头无尾随空格", () => {
@@ -26,10 +26,10 @@ describe("conservativeFormatIni", () => {
     expect(out).toBe("[core]\nhealth: 1\n");
   });
 
-  it("保留括号外侧空格", () => {
+  it("保留表达式括号原文", () => {
     const input = "[core]\nrateOfFire:1.5(some)\n";
     const out = conservativeFormatIni(input);
-    expect(out).toContain("rateOfFire: 1.5 (some)");
+    expect(out).toContain("rateOfFire: 1.5(some)");
   });
 
   it("保留文件原始尾随换行状态", () => {

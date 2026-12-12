@@ -1,120 +1,73 @@
 import * as vscode from "vscode";
-import { ImageDecoratorFactory } from "@/common/imageDecorator";
-import { measurePerf } from "@/common/perfLogger";
+import { watchPropertyDecorations } from "@/common/colorPropertyDecorator";
 import { IMAGE_EXTENSIONS } from "@/common/constants";
-import { PROPERTY_LINE_REGEX } from "@/common/kvLine";
+import { createImageDecoration } from "@/common/imageDecorator";
 
-/**
- * 精简的图片装饰器 - 只显示图片图标
- */
+// Image-valued keys from the modding reference. Several numeric and Boolean keys
+// (e.g. imageScale and image_applyTeamColors) also contain the word "image".
+const IMAGE_KEYS = new Set([
+  "image",
+  "image_back",
+  "image_shield",
+  "image_wreak",
+  "image_turret",
+  "image_shadow",
+  "icon_zoomed_out",
+  "icon_build",
+  "chargeeffectimage",
+  "shadowimage",
+  "beamimage",
+  "beamimagestart",
+  "beamimageend",
+  "image_end",
+  "image_end_shadow",
+  "image_foot",
+  "image_foot_shadow",
+  "image_middle",
+  "image_leg",
+  "iconimage",
+  "iconextraimage",
+  "imageshadow",
+  "thumbnail",
+]);
+
+function isImagePath(value: string): boolean {
+  const dot = value.lastIndexOf(".");
+  return dot >= 0 && IMAGE_EXTENSIONS.has(value.slice(dot).toLowerCase());
+}
+
 export class ImagePropertyDecorator implements vscode.Disposable {
-  private decorations = new Map<string, vscode.Range[]>();
-  private updateTimeout: NodeJS.Timeout | undefined;
-  private disposables: vscode.Disposable[] = [];
-
-  constructor() {
-    this.disposables.push(
-      vscode.window.onDidChangeActiveTextEditor((editor) => {
-        this.scheduleUpdate(editor?.document);
-      }),
-    );
-
-    this.disposables.push(
-      vscode.workspace.onDidChangeTextDocument((event) => {
-        if (vscode.window.activeTextEditor?.document === event.document) {
-          this.scheduleUpdate(event.document);
-        }
-      }),
-    );
-
-    this.scheduleUpdate(vscode.window.activeTextEditor?.document);
-  }
-
-  private scheduleUpdate(document?: vscode.TextDocument) {
-    if (this.updateTimeout) {
-      clearTimeout(this.updateTimeout);
-    }
-    const delay = this.getThrottleDelay(document);
-    this.updateTimeout = setTimeout(() => {
-      this.updateDecorations();
-    }, delay);
-  }
-
-  private getThrottleDelay(document?: vscode.TextDocument): number {
-    if (!document) {
-      return 120;
-    }
-    const lineCount = document.lineCount;
-    if (lineCount > 4000) {
-      return 400;
-    }
-    if (lineCount > 2000) {
-      return 250;
-    }
-    if (lineCount > 800) {
-      return 160;
-    }
-    return 120;
-  }
-
-  private updateDecorations() {
-    void measurePerf("decorator.images", () => {
-      const editor = vscode.window.activeTextEditor;
-      if (!editor || editor.document.languageId !== "ini") {
-        return;
-      }
-
-      this.decorations.clear();
-      for (let lineIndex = 0; lineIndex < editor.document.lineCount; lineIndex++) {
-        const line = editor.document.lineAt(lineIndex).text;
-
-        const keyValueMatch = line.match(PROPERTY_LINE_REGEX);
-        if (!keyValueMatch) {
-          continue;
-        }
-
-        const [, key, value] = keyValueMatch;
-        if (!key.toLowerCase().includes("image")) {
-          continue;
-        }
-
-        if (this.isImageFile(value.trim())) {
-          const valueStart = line.indexOf(value);
-          if (valueStart !== -1) {
-            const range = new vscode.Range(
-              lineIndex,
-              valueStart,
-              lineIndex,
-              valueStart + value.length,
-            );
-
-            const decorationType = "image_value";
-            if (!this.decorations.has(decorationType)) {
-              this.decorations.set(decorationType, []);
+  private readonly type = createImageDecoration();
+  private readonly watcher = watchPropertyDecorations(
+    "decorator.images",
+    (editor, properties) => {
+      const ranges: vscode.Range[] = [];
+      for (const { kv, valueStart, valueEnd, line } of properties) {
+        const key = kv.key.toLowerCase();
+        if (key === "imagestack") {
+          // Each comma-separated image may have a repeat count (roof.png*2).
+          for (const item of kv.value.matchAll(/[^,]+/g)) {
+            const path = item[0].trim().replace(/\s*\*\d+$/, "");
+            if (isImagePath(path)) {
+              const start = valueStart + item.index + item[0].length - item[0].trimStart().length;
+              ranges.push(new vscode.Range(line, start, line, start + path.length));
             }
-            this.decorations.get(decorationType)?.push(range);
           }
+        } else if (IMAGE_KEYS.has(key) && isImagePath(kv.value)) {
+          ranges.push(new vscode.Range(line, valueStart, line, valueEnd));
         }
       }
-
-      this.decorations.forEach((ranges, decorationType) => {
-        const decorator = ImageDecoratorFactory.createImageDecorator(decorationType);
-        editor.setDecorations(decorator, ranges);
-      });
-    });
-  }
-
-  private isImageFile(value: string): boolean {
-    const lowercaseValue = value.toLowerCase();
-    return [...IMAGE_EXTENSIONS].some((ext) => lowercaseValue.endsWith(ext));
-  }
+      editor.setDecorations(this.type, ranges);
+    },
+    (editor) => {
+      if (vscode.window.visibleTextEditors.includes(editor)) {
+        editor.setDecorations(this.type, []);
+      }
+    },
+  );
 
   dispose() {
-    if (this.updateTimeout) {
-      clearTimeout(this.updateTimeout);
-    }
-    this.disposables.forEach((d) => d.dispose());
-    this.disposables = [];
-    ImageDecoratorFactory.disposeAll();
+    this.watcher.dispose();
+    this.type.dispose();
   }
 }

@@ -97,6 +97,14 @@
       "example": "cannotPlaceMessage: \"No factory is nearby\""
     },
     {
+      "name": "cannotPlaceMessage_zh",
+      "type": "LocaleString",
+      "description": "data.sections.placementRule.cannotPlaceMessage",
+      "version": "1.14",
+      "isOutdated": false,
+      "example": "cannotPlaceMessage_zh: 附近需要一个资源点。"
+    },
+    {
       "name": "checkEachTile",
       "type": "bool",
       "description": "data.sections.placementRule.checkEachTile",

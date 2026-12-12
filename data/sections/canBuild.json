@@ -57,6 +57,14 @@
       "example": "isLockedMessage: -Needs 2 Barracks"
     },
     {
+      "name": "isLockedMessage_zh",
+      "type": "string",
+      "description": "data.sections.canBuild.isLockedMessage",
+      "version": "1.13.3",
+      "isOutdated": false,
+      "example": "isLockedMessage_zh: 需要建造指挥站。"
+    },
+    {
       "name": "isLockedMessage_es",
       "type": "string",
       "description": "data.sections.canBuild.isLockedMessage_es",

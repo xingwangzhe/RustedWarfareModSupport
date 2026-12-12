@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import * as vscode from "vscode";
 import * as path from "path";
 import { getExtensionPath } from "@/common/extensionPaths";
@@ -14,7 +15,11 @@ import {
  * @param value 值
  * @returns 悬停信息
  */
-export function createValueTypeHover(propertyType: string, value: string): vscode.Hover | null {
+export function createValueTypeHover(
+  propertyType: string,
+  value: string,
+  propertyName?: string,
+): vscode.Hover | null {
   if (!propertyType || !value) {
     return null;
   }
@@ -44,7 +49,12 @@ export function createValueTypeHover(propertyType: string, value: string): vscod
     const valueDir = path.join(extensionPath, "data", "value");
 
     // 根据属性类型映射到值类型文件
-    const valueTypeFile = mapPropertyTypeToValueFile(propertyType);
+    const valueTypeFile =
+      propertyName &&
+      /^\w+$/.test(propertyName) &&
+      existsSync(path.join(valueDir, propertyName + ".json"))
+        ? propertyName
+        : mapPropertyTypeToValueFile(propertyType);
     if (!valueTypeFile) {
       return null;
     }

@@ -38,16 +38,13 @@ export function createLogicBooleanFunctionHover(func: string): vscode.Hover | nu
     const valuePath = path.join(extensionPath, "data", "value", "logicboolean.json");
     const valueData = loadJsonCached<LogicBooleanData>(valuePath);
 
-    // 查找匹配的函数（模糊匹配：支持有无()与前缀）
+    // 查找匹配的函数（忽略大小写和调用参数）
     const funcBase = normalize(func);
 
     for (const item of valueData.data) {
       const itemName = String(item.name || "");
       const normalizedItemName = normalize(itemName);
-      const isMatched =
-        normalizedItemName === funcBase ||
-        normalizedItemName.startsWith(funcBase) ||
-        funcBase.startsWith(normalizedItemName);
+      const isMatched = normalizedItemName === funcBase;
 
       if (isMatched) {
         const hoverContent = new vscode.MarkdownString();

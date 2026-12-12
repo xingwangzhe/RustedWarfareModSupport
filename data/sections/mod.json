@@ -1,0 +1,35 @@
+{
+  "data": [
+    {
+      "name": "title",
+      "type": "string",
+      "description": "Mod title shown in the mod list.",
+      "version": "default",
+      "isOutdated": false,
+      "example": "title: Mega Builders"
+    },
+    {
+      "name": "description",
+      "type": "string",
+      "description": "Summary shown in the mod list.",
+      "version": "default",
+      "isOutdated": false,
+      "example": "description: Example mod which replaces builders with Mega Builders."
+    },
+    {
+      "name": "minVersion",
+      "type": "string",
+      "description": "Minimum supported game version.",
+      "version": "1.15p7",
+      "isOutdated": false,
+      "example": "minVersion: 1.15p7"
+    },
+    {
+      "name": "thumbnail",
+      "type": "file (image)",
+      "description": "Preview image path, relative to the mod folder.",
+      "isOutdated": false,
+      "example": "thumbnail: preview.png"
+    }
+  ]
+}

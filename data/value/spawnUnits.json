@@ -129,20 +129,6 @@
       "example": "spawnUnits: builder(alwayStartDirAtZero=true)"
     },
     {
-      "name": "damagingBorder",
-      "type": "string",
-      "description": "data.value.spawnUnits.damagingBorder.description",
-      "version": "default",
-      "example": "spawnUnits: damagingBorder(techLevel=100), zoneMarker(techLevel=40)"
-    },
-    {
-      "name": "zoneMarker",
-      "type": "string",
-      "description": "data.value.spawnUnits.zoneMarker.description",
-      "version": "default",
-      "example": "spawnUnits: damagingBorder(techLevel=100), zoneMarker(techLevel=40)"
-    },
-    {
       "name": "techLevel",
       "type": "int",
       "description": "data.value.spawnUnits.techLevel.description",

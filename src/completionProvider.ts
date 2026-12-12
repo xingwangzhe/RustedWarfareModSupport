@@ -1,12 +1,14 @@
 import * as vscode from "vscode";
 import { loadSectionsData } from "@/common/dataLoader";
+import { getSectionProperties } from "@/dataProcessor";
+import { findNearestSection, getDocumentSectionCache } from "@/common/sectionCache";
 import {
-  extractExampleValue,
-  getSectionProperties,
-  hasColonInLine,
-  isAtValidLineStart,
-  isInsideSection,
-} from "@/dataProcessor";
+  allowsSection,
+  isModInfo,
+  namedSections,
+  sectionSchema,
+  tokenRange,
+} from "@/valueComple/completionContext";
 import { SectionProperty } from "@/common/types";
 import { t } from "@/translationManager";
 
@@ -70,127 +72,116 @@ function generateCompletionDocumentation(property: SectionProperty): vscode.Mark
  * @param properties 属性数组
  * @returns 补全项数组
  */
-function createCompletionItems(
-  sectionName: string,
-  properties: SectionProperty[],
-): vscode.CompletionItem[] {
-  return properties.map((property) => {
-    const item = new vscode.CompletionItem(property.name, vscode.CompletionItemKind.Property);
-
-    // 设置补全项的详细信息和文档
-    item.detail = property.type
-      ? `${property.type} - ${property.version || ""}`.trim()
-      : property.version || "";
-    item.documentation = generateCompletionDocumentation(property);
-
-    // 设置插入文本格式
-    const exampleValue = property.example ? extractExampleValue(property.example) : "";
-    item.insertText = new vscode.SnippetString(`${property.name}: \${1:${exampleValue}}`);
-
-    return item;
-  });
+function propertySnippet(property: SectionProperty, hasSeparator: boolean): vscode.SnippetString {
+  const snippet = new vscode.SnippetString();
+  const parts = property.name.split(/(\{LANG\}|\{NUM\}|#)/);
+  for (const part of parts) {
+    if (part === "{LANG}") {
+      snippet.appendPlaceholder("zh");
+    } else if (part === "{NUM}" || part === "#") {
+      snippet.appendPlaceholder("1");
+    } else {
+      snippet.appendText(part);
+    }
+  }
+  if (!hasSeparator) {
+    snippet.appendText(": ");
+    const example = property.example?.match(/^[^:=\n]+[:=]\s*([^\n]*)/);
+    snippet.appendPlaceholder(example?.[1] ?? "");
+  }
+  return snippet;
 }
 
-/**
- * 创建节名称补全项数组
- * @returns 补全项数组
- */
-function createSectionCompletionItems(): vscode.CompletionItem[] {
-  try {
-    // 读取节数据
-    const sectionsData = loadSectionsData();
+export class GenericCompletionProvider implements vscode.CompletionItemProvider {
+  private readonly propertyByItem = new WeakMap<vscode.CompletionItem, SectionProperty>();
+  private readonly documentation = new WeakMap<SectionProperty, vscode.MarkdownString>();
+  private readonly keySnippets = new WeakMap<SectionProperty, vscode.SnippetString>();
+  private readonly assignmentSnippets = new WeakMap<SectionProperty, vscode.SnippetString>();
 
-    // 为每个节创建补全项
-    return sectionsData.map((section: SectionProperty) => {
-      const item = new vscode.CompletionItem(section.name, vscode.CompletionItemKind.Module);
+  resolveCompletionItem(item: vscode.CompletionItem): vscode.CompletionItem {
+    const property = this.propertyByItem.get(item);
+    if (property) {
+      const detail = this.documentation.get(property) ?? generateCompletionDocumentation(property);
+      this.documentation.set(property, detail);
+      item.documentation = detail;
+    }
+    return item;
+  }
 
-      // 设置文档信息
-      item.documentation = new vscode.MarkdownString(
-        `**${t("completionprovider.description")}:** ${t(section.description ?? "")}`,
-      );
-
-      // 设置插入文本，包含中括号
-      item.insertText = new vscode.SnippetString(`${section.name}`);
-
-      // 设置排序优先级
-      item.sortText = "0";
-
-      return item;
-    });
-  } catch (error) {
-    console.error("Error reading sections.json:", error);
-    return [];
+  provideCompletionItems(
+    document: vscode.TextDocument,
+    position: vscode.Position,
+  ): vscode.CompletionItem[] {
+    const text = document.lineAt(position.line).text;
+    const prefix = text.slice(0, position.character);
+    if (!/^\s*[@\w]*$/.test(prefix) || /^\s*\[/.test(text)) {
+      return [];
+    }
+    const section = findNearestSection(document, position);
+    const schema = section && sectionSchema(document, section);
+    if (!schema) {
+      return [];
+    }
+    const typed = prefix.trimStart();
+    const range = tokenRange(document, position, position.character - typed.length);
+    const hasSeparator = /^\s*[:=]/.test(text.slice(range.end.character));
+    const properties = getSectionProperties(schema);
+    const seen = new Set<string>();
+    const items = [];
+    for (const property of properties) {
+      const { name } = property;
+      // Some legacy data rows contain whole examples instead of property names.
+      if (/[\s:=]/.test(name) || name === "@memory" || seen.has(name)) {
+        continue;
+      }
+      if (section?.startsWith("hiddenAction_") && name === "isVisible") {
+        continue;
+      }
+      seen.add(name);
+      const item = new vscode.CompletionItem(name, vscode.CompletionItemKind.Property);
+      item.detail = [property.type, property.version].filter(Boolean).join(" - ");
+      this.propertyByItem.set(item, property);
+      const snippets = hasSeparator ? this.keySnippets : this.assignmentSnippets;
+      item.insertText = snippets.get(property) ?? propertySnippet(property, hasSeparator);
+      snippets.set(property, item.insertText);
+      item.range = range;
+      items.push(item);
+    }
+    return items;
   }
 }
 
-/**
- * 节名称补全提供者类
- */
 export class SectionNameCompletionProvider implements vscode.CompletionItemProvider {
   provideCompletionItems(
     document: vscode.TextDocument,
     position: vscode.Position,
-    _token: vscode.CancellationToken,
-    _context: vscode.CompletionContext,
-  ): vscode.ProviderResult<vscode.CompletionItem[] | vscode.CompletionList> {
-    // 获取光标所在行的文本
-    const lineText = document.lineAt(position.line).text;
-
-    // 获取光标前的文本
-    const textBeforeCursor = lineText.substring(0, position.character);
-
-    // 检查光标前是否有[但没有匹配的]
-    const lastOpenBracketIndex = textBeforeCursor.lastIndexOf("[");
-    const lastCloseBracketIndex = textBeforeCursor.lastIndexOf("]");
-
-    // 只有当[在行首（前面只有空白字符）且未闭合时，才提供节名称补全
-    if (
-      lastOpenBracketIndex !== -1 &&
-      lastOpenBracketIndex > lastCloseBracketIndex &&
-      /^\s*\[$/.test(textBeforeCursor)
-    ) {
-      return createSectionCompletionItems();
-    }
-
-    return [];
-  }
-}
-
-/**
- * 通用的节补全提供者类
- */
-export class GenericCompletionProvider implements vscode.CompletionItemProvider {
-  private sectionName: string;
-  private sectionMatcher: (sectionName: string) => boolean;
-
-  constructor(sectionName: string, sectionMatcher?: (sectionName: string) => boolean) {
-    this.sectionName = sectionName;
-    this.sectionMatcher = sectionMatcher || ((name: string) => name === sectionName);
-  }
-
-  provideCompletionItems(
-    document: vscode.TextDocument,
-    position: vscode.Position,
-    _token: vscode.CancellationToken,
-    _context: vscode.CompletionContext,
-  ): vscode.ProviderResult<vscode.CompletionItem[] | vscode.CompletionList> {
-    // 如果不在目标节内，返回空数组
-    if (!isInsideSection(document, position, this.sectionMatcher)) {
+  ): vscode.CompletionItem[] {
+    const line = document.lineAt(position.line).text;
+    const prefix = /^\s*\[([\w-]*)$/.exec(line.slice(0, position.character));
+    if (!prefix || getDocumentSectionCache(document).literalLines.has(position.line)) {
       return [];
     }
-
-    // 检查是否在有效的行首位置（允许输入属性名）
-    if (!isAtValidLineStart(document, position)) {
-      return [];
-    }
-
-    // 如果行中已经包含冒号，则不提供属性补全（为值补全保留空间）
-    if (hasColonInLine(document, position)) {
-      return [];
-    }
-
-    // 获取属性并创建补全项
-    const properties = getSectionProperties(this.sectionName);
-    return createCompletionItems(this.sectionName, properties);
+    const range = tokenRange(document, position, position.character - prefix[1].length);
+    const hasClosingBracket = line.slice(range.end.character).startsWith("]");
+    const sections = loadSectionsData().filter((section) => allowsSection(document, section.name));
+    return sections.flatMap((section) => {
+      const named = !isModInfo(document) && namedSections.has(section.name);
+      const label = section.name + (named ? "_" : "");
+      if (!label.toLowerCase().startsWith(prefix[1].toLowerCase())) {
+        return [];
+      }
+      const item = new vscode.CompletionItem(label, vscode.CompletionItemKind.Module);
+      item.documentation = new vscode.MarkdownString(t(section.description ?? ""));
+      const snippet = new vscode.SnippetString().appendText(label);
+      if (named) {
+        snippet.appendPlaceholder(["leg", "arm"].includes(section.name) ? "1" : "name");
+      }
+      if (!hasClosingBracket) {
+        snippet.appendText("]");
+      }
+      item.insertText = snippet;
+      item.range = range;
+      return [item];
+    });
   }
 }

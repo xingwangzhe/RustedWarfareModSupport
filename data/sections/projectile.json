@@ -70,7 +70,7 @@
       "description": "data.sections.projectile.spawnUnit",
       "version": "1.13",
       "isOutdated": false,
-      "example": "eg: spawnUnit: heavyTank, tank*5, hoverTank(offsetX=10)"
+      "example": "spawnUnit: builder"
     },
     {
       "name": "spawnProjectilesOnEndOfLife",

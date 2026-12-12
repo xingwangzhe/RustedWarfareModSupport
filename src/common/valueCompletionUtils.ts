@@ -68,7 +68,7 @@ export function createCompletionItemsFromDataFile(
             );
           } else {
             completionItem.documentation = new vscode.MarkdownString(
-              `${completionItem.documentation}\n\n**${exampleLabel}:**\n\`\`\`ini\n${exampleText}\n\`\`\``,
+              `**${exampleLabel}:**\n\`\`\`ini\n${exampleText}\n\`\`\``,
             );
           }
         }
@@ -76,7 +76,7 @@ export function createCompletionItemsFromDataFile(
 
       // 设置插入文本
       if (options?.useNameAsInsertText) {
-        completionItem.insertText = new vscode.SnippetString(item.name);
+        completionItem.insertText = new vscode.SnippetString().appendText(item.name);
       }
 
       completionItems.push(completionItem);

@@ -1,506 +1,381 @@
-/**
- * 基于数据集自动生成语法高亮规则
- * 这个脚本读取 data/ 文件夹中的数据，自动生成优化的语法高亮配置
- */
+// Generate the TextMate grammar from the extension's bundled schema.
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
-const fs = require("fs");
-const path = require("path");
+const dataDir = fileURLToPath(new URL("../data/", import.meta.url));
+const outputPath = fileURLToPath(new URL("../syntaxes/ini.tmLanguage.json", import.meta.url));
+const include = (rule) => ({ include: "#" + rule });
+const scope = (name) => ({ name });
+const match = (regex, name) => ({ match: regex, name });
+const rule = (...patterns) => ({ patterns });
+const keyScope = "variable.other.key.ini";
+const separator = scope("punctuation.separator.keyvalue.ini");
+const memoryType = "(?:boolean|bool|float|number|unit|string|text)";
+const number = "(?<![\\w.])[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[eE][+-]?\\d+)?";
+const identifier = "[\\w.-]+";
 
-class SyntaxGenerator {
-  constructor() {
-    this.dataPath = path.join(__dirname, "..", "data");
-    this.sectionsData = this.loadSectionsData();
-    this.typeData = this.loadTypeData();
-    this.propertyData = this.loadPropertyData();
-  }
+function alternatives(names) {
+  return [...new Set(names)]
+    .sort()
+    .map((s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+    .join("|");
+}
 
-  loadSectionsData() {
-    const sectionsPath = path.join(this.dataPath, "sections.json");
-    return JSON.parse(fs.readFileSync(sectionsPath, "utf8"));
-  }
+function keyValue(key, ...patterns) {
+  return {
+    begin: `^[ \\t]*(${key})[ \\t]*([:=])`,
+    beginCaptures: { 1: scope(keyScope), 2: separator },
+    end: "$",
+    name: "meta.key-value.ini",
+    patterns: [include("ignoreValue"), multiline(...patterns), ...patterns],
+  };
+}
 
-  loadTypeData() {
-    const typePath = path.join(this.dataPath, "type.json");
-    return JSON.parse(fs.readFileSync(typePath, "utf8"));
-  }
+function sectionPattern(type, family, suffix = "") {
+  // Keep indentation out of the section scope. Capture each delimiter separately.
+  return {
+    match: `^[ \\t]*((\\[)[ \\t]*(${family})${suffix}[ \\t]*(\\]))[ \\t]*$`,
+    captures: {
+      1: scope(`entity.name.section.${type}.ini`),
+      2: scope("punctuation.definition.section.begin.ini"),
+      3: scope(
+        type === "generic"
+          ? "variable.other.section.generic.ini"
+          : `keyword.control.section.${type}.ini`,
+      ),
+      ...(suffix
+        ? {
+            4: scope("punctuation.separator.section.ini"),
+            5: scope(`variable.parameter.section.${type}.ini`),
+          }
+        : {}),
+      [suffix ? 6 : 4]: scope("punctuation.definition.section.end.ini"),
+    },
+  };
+}
 
-  loadPropertyData() {
-    const sectionsDir = path.join(this.dataPath, "sections");
-    const propertyData = {};
+function interpolation(begin, name, boundary, ...patterns) {
+  return {
+    begin,
+    end: boundary + "|\\}",
+    name,
+    beginCaptures: { 0: scope("punctuation.section.interpolation.begin.ini") },
+    endCaptures: { 0: scope("punctuation.section.interpolation.end.ini") },
+    patterns,
+  };
+}
 
-    fs.readdirSync(sectionsDir).forEach((file) => {
-      if (file.endsWith(".json")) {
-        const sectionName = path.basename(file, ".json");
-        const filePath = path.join(sectionsDir, file);
-        const data = JSON.parse(fs.readFileSync(filePath, "utf8"));
-        propertyData[sectionName] = data.data || [];
-      }
-    });
+function quoted(quote, style, boundary = "$", expressions = "interpolations") {
+  return {
+    begin: `(?<!\\w)${quote}`,
+    end: boundary + "|" + quote,
+    name: `string.quoted.${style}.ini`,
+    patterns: [match("\\\\.", "constant.character.escape.ini"), include(expressions)],
+  };
+}
 
-    return propertyData;
-  }
+function multiline(...patterns) {
+  return {
+    begin: '"""',
+    end: '"""',
+    name: "string.quoted.triple.ini",
+    patterns: [include("blockInterpolations"), include("blockStrings"), ...patterns],
+  };
+}
 
-  generateSectionPatterns() {
-    const patterns = [];
+// A triple-quoted value spans physical lines. Even inside an unfinished
+// expression or string, its closing delimiter returns control to the next key.
+const blockBoundary = '(?=""")';
+function interpolations(boundary, nested, strings) {
+  return rule(
+    interpolation(
+      "\\$\\{",
+      "variable.other.placeholder.ini",
+      boundary,
+      match("\\b(?:sqrt|int|sin|cos)(?=\\s*\\()", "support.function.math.logic.ini"),
+      include("numeric"),
+      match("[-+/*^]", "keyword.operator.arithmetic.logic.ini"),
+      match("\\b[[:alpha:]_]\\w*(?:\\.\\w+)?", "variable.other.template.ini"),
+    ),
+    interpolation(
+      "%\\{",
+      "meta.interpolation.runtime.ini",
+      boundary,
+      include(nested),
+      include(strings),
+      include("interpolationMath"),
+      include("logicExpression"),
+    ),
+  );
+}
 
-    // 特殊节处理
-    const specialSections = {
+function readData(file) {
+  return JSON.parse(fs.readFileSync(path.join(dataDir, file), "utf8")).data;
+}
+
+export default class SyntaxGenerator {
+  generateCompleteSyntax() {
+    const fixedSections = {
       core: "core",
       graphics: "standard",
       attack: "standard",
       movement: "standard",
       ai: "standard",
-      "Prices/Resources": "prices",
+      mod: "standard",
+      music: "standard",
     };
+    const sectionPatterns = Object.entries(fixedSections).map(([name, type]) =>
+      sectionPattern(type, name),
+    );
+    for (const { name } of readData("sections.json")) {
+      if (
+        Object.hasOwn(fixedSections, name) ||
+        [
+          "mod-info",
+          "prices",
+          "logicBoolean",
+          "spawnUnits",
+          "spawnProjectiles",
+          "comment",
+        ].includes(name)
+      ) {
+        continue;
+      }
+      // The MCP section table uses numbered limbs. Its inheritance guide also
+      // shows [template_] as a reusable section with an empty suffix.
+      let suffix = "[^\\[\\]\\n]+?";
+      if (name === "leg" || name === "arm") {
+        suffix = "\\d+";
+      } else if (name === "template") {
+        suffix = "[^\\[\\]\\n]*?";
+      }
+      sectionPatterns.push(sectionPattern(name, name, `(_)(${suffix})`));
+    }
+    sectionPatterns.push(sectionPattern("generic", "[^\\[\\]\\n]+?"));
 
-    // 带下划线的节
-    const underscoreSections = [
-      "action",
-      "hiddenAction",
-      "turret",
-      "projectile",
-      "attachment",
-      "effect",
-      "animation",
-      "leg",
-      "arm",
-      "resource",
-      "global_resource",
-      "decal",
-      "canBuild",
-      "placementRule",
-      "template",
-    ];
-
-    // 冒号分隔的节
-    const colonSections = ["spawnUnits", "spawnProjectiles"];
-
-    // 生成特殊节的模式
-    for (const [section, type] of Object.entries(specialSections)) {
-      patterns.push({
-        match: `^\\s*\\[(${this.escapeRegex(section)})\\]`,
-        name: `entity.name.section.${type}.ini`,
-        captures: {
-          1: { name: `keyword.control.section.${type}.ini` },
-        },
-      });
+    // Enum words often double as plain text, unit names or member names.
+    // Only attach a value table to the keys that consume it.
+    const enumKeys = [];
+    const specialTables = new Set([
+      "bool",
+      "logicboolean",
+      "Prices_Resources",
+      "spawnUnits",
+      "spawnProjectiles",
+    ]);
+    for (const file of fs.readdirSync(path.join(dataDir, "value")).sort()) {
+      const key = path.basename(file, ".json");
+      if (!file.endsWith(".json") || specialTables.has(key)) {
+        continue;
+      }
+      // Some schema entries include the argument example in the event name.
+      const names = readData("value/" + file).map((item) => item.name.split("(")[0]);
+      enumKeys.push(
+        keyValue(
+          key,
+          match(`\\b(?:${alternatives(names)})\\b`, `constant.language.enum.${key}.ini`),
+          include("valueContent"),
+        ),
+      );
     }
 
-    // 生成下划线节的模式
-    underscoreSections.forEach((section) => {
-      patterns.push({
-        match: `^\\s*\\[(${section})_([^\\]]+)\\]`,
-        name: `entity.name.section.${section}.ini`,
-        captures: {
-          1: { name: `keyword.control.section.${section}.ini` },
-          2: { name: `variable.parameter.section.${section}.ini` },
-        },
-      });
-    });
-
-    // 生成冒号节的模式
-    colonSections.forEach((section) => {
-      patterns.push({
-        match: `^\\s*\\[${section}:([^\\]]+)\\]`,
-        name: `entity.name.section.${section}.ini`,
-        captures: {
-          1: { name: `variable.parameter.section.${section}.ini` },
-        },
-      });
-    });
-
-    // 通用节匹配
-    patterns.push({
-      match: "^\\s*\\[([^\\]]+)\\]",
-      name: "entity.name.section.generic.ini",
-      captures: {
-        1: { name: "variable.other.section.generic.ini" },
-      },
-    });
-
-    return patterns;
-  }
-
-  generatePropertyPatterns() {
-    const patterns = {};
-
-    // 按类型分组属性
-    const typeGroups = {};
-
-    Object.entries(this.propertyData).forEach(([_sectionName, properties]) => {
-      properties.forEach((prop) => {
-        const type = this.normalizeType(prop.type);
-        if (!typeGroups[type]) {
-          typeGroups[type] = new Set();
-        }
-        typeGroups[type].add(prop.name);
-      });
-    });
-
-    // 为每种类型生成关键字列表
-    Object.entries(typeGroups).forEach(([type, propertiesSet]) => {
-      const properties = Array.from(propertiesSet).sort();
-      const scopeName = this.getTypeScope(type);
-
-      patterns[type] = {
-        match: `\\b(${properties.map(this.escapeRegex).join("|")})\\s*(:)`,
-        captures: {
-          1: { name: `variable.other.property.${scopeName}.ini` },
-          2: { name: "punctuation.separator.keyvalue.ini" },
-        },
-      };
-    });
-
-    return patterns;
-  }
-
-  generateEnumPatterns() {
-    const valueData = path.join(this.dataPath, "value");
-    const enumPatterns = [];
-
-    if (fs.existsSync(valueData)) {
-      fs.readdirSync(valueData).forEach((file) => {
-        if (file.endsWith(".json")) {
-          const enumName = path.basename(file, ".json");
-          const filePath = path.join(valueData, file);
-          const data = JSON.parse(fs.readFileSync(filePath, "utf8"));
-
-          if (data.data && Array.isArray(data.data)) {
-            const values = data.data
-              .map((item) => (typeof item === "string" ? item : item.name || item.value))
-              .filter(Boolean);
-
-            if (values.length > 0) {
-              enumPatterns.push({
-                match: `\\b(${values.map(this.escapeRegex).join("|")})\\b`,
-                name: `constant.language.enum.${enumName}.ini`,
-              });
-            }
-          }
-        }
-      });
+    const logicEntries = readData("value/logicboolean.json");
+    const functions = ["memory", "playerName", "teamName", "debugPassthrough"];
+    const members = ["size", "isFlying", "flying", "underwater"];
+    const references = ["self", "game", "index", "null"];
+    for (const { name, type } of logicEntries) {
+      const call = /^(?:self\.|game\.|memory\.NAME\.)?(\w+)\(/.exec(name);
+      if (call) {
+        functions.push(call[1]);
+      }
+      const member = /^(?:self|game)\.(\w+)/.exec(name);
+      if (member) {
+        members.push(member[1]);
+      }
+      if (/unit|marker/.test(type) && /^\w+$/.test(name)) {
+        references.push(name);
+        functions.push(name);
+      }
     }
-
-    return enumPatterns;
-  }
-
-  generateLogicExpressionPatterns() {
-    return {
-      patterns: [
-        {
-          match:
-            "\\b(self|memory\\.\\w+|resource\\.\\w+|null|index|thisActionTarget|eventSource|activeWaypointTarget|customTarget[12])\\b",
-          name: "variable.language.logic.ini",
-        },
-        {
-          match:
-            "\\.(x|y|z|dir|speed|maxMoveSpeed|size|teamId|id|builtAmount|hp|maxHp|maxShield|maxEnergy|height|ammo|energy|shield|kills|isFlying|isMoving|underwater|flying|completed)\\b",
-          name: "variable.other.property.logic.ini",
-        },
-        {
-          match:
-            "\\b(distance|distanceSquared|min|max|sin|cos|rnd|direction|squareRoot|int|length)(?=\\()",
-          name: "support.function.math.logic.ini",
-        },
-        {
-          match:
-            "\\b(nearestUnit|globalSearchForFirstUnit|attachment|transporting|numberOfUnitsInTeam|hasUnitInTeam|readUnitMemory|createMarker)(?=\\()",
-          name: "support.function.unit.logic.ini",
-        },
-        {
-          match: "\\b(and|or|not)\\b",
-          name: "keyword.operator.logical.logic.ini",
-        },
-        {
-          match: "(<=|>=|<|>|==|!=|=|\\+|-|/|\\*|%)",
-          name: "keyword.operator.comparison.logic.ini",
-        },
-        {
-          match: "\\b(true|false|if)\\b",
-          name: "constant.language.boolean.logic.ini",
-        },
-        {
-          match: "\\b(select)(?=\\()",
-          name: "support.function.control.logic.ini",
-        },
-      ],
+    const logic = include("logicExpression");
+    const expressions = include("interpolations");
+    const resourceKeys = new Set();
+    for (const file of fs.readdirSync(path.join(dataDir, "sections")).sort()) {
+      if (!file.endsWith(".json")) {
+        continue;
+      }
+      for (const { name, type } of readData("sections/" + file)) {
+        if (/price|resources/i.test(type) && /^\w+$/.test(name)) {
+          resourceKeys.add(name);
+        }
+      }
+    }
+    const resourceNames = readData("value/Prices_Resources.json")
+      .map((entry) => entry.name)
+      .filter((name) => name !== "X");
+    const textKeys =
+      "(?:text|textPostFix|description|displayText|displayDescription|displayName(?:Short)?|title|isLocked(?:Alt2?)?Message|cannotPlaceMessage|builtFrom_\\d+_(?:isLockedMessage|tooltip)|showMessageTo(?:Player|AllPlayers|AllEnemyPlayers)|debugMessage)(?:_[A-Za-z][\\w-]*)?";
+    const spawnOptions = (table) => {
+      const names = readData(`value/${table}.json`).map((entry) => entry.name);
+      return match(`\\b(?:${alternatives(names)})(?=\\s*=)`, "variable.parameter.spawn.ini");
     };
-  }
-
-  generateValueTypePatterns() {
-    return {
-      patterns: [
-        {
-          include: "#multistring",
-        },
-        {
-          match: "\\b(true|false|0|1)\\b",
-          name: "constant.language.boolean.ini",
-        },
-        {
-          match: "\\b(?:-)?(?:NaN|Infinity|\\d*\\.\\d+|\\d+)\\b",
-          name: "constant.numeric.ini",
-        },
-        {
-          match: "\\b(?:-)?(?:NaN|Infinity|\\d*\\.\\d+|\\d+)(?:s|ms)?\\b",
-          name: "constant.numeric.time.ini",
-        },
-        {
-          include: "#logicExpression",
-        },
-        {
-          match: "#[0-9a-fA-F]{6}\\b",
-          name: "constant.other.color.hex.ini",
-        },
-        ...this.generateEnumPatterns(),
-        {
-          match: "\\b(ROOT:)?[^\\s,]+\\.(ini|txt|template|png|jpg|jpeg|ogg|wav|mp3)\\b",
-          name: "string.other.filepath.ini",
-        },
-        {
-          match: "\\$\\{[^}]+\\}",
-          name: "variable.other.placeholder.ini",
-        },
-        {
-          begin: '"',
-          end: '"',
-          name: "string.quoted.double.ini",
-          patterns: [{ include: "#logicExpression" }],
-        },
-      ],
-    };
-  }
-
-  generateCompleteSyntax() {
     return {
       name: "RustedWarfare INI",
       scopeName: "source.ini",
       patterns: [
-        { include: "#multilineComment" },
-        { include: "#commentSection" },
-        { include: "#multistring" },
-        { include: "#comment" },
-        { include: "#section" },
-        { include: "#templateKey" },
-        { include: "#memoryDefinition" },
-        { include: "#keyvalue" },
+        include("comment"),
+        include("multilineComment"),
+        include("commentSection"),
+        include("section"),
+        include("memoryDefinition"),
+        include("templateKey"),
+        include("keyvalue"),
       ],
       repository: {
-        multistring: {
-          begin: '"""',
-          end: '"""',
-          name: "string.quoted.triple.ini",
-          patterns: [
-            { include: "#logicExpression" },
-            { include: "#filePath" },
-            { include: "#customVariable" },
-          ],
+        comment: {
+          match: "^[ \\t]*(#.*)$",
+          captures: { 1: scope("comment.line.number-sign.ini") },
         },
         multilineComment: {
-          begin: '^\\s*"""',
+          begin: '^[ \\t]*"""',
           end: '"""',
           name: "comment.block.ini",
-          contentName: "comment.block.ini",
         },
         commentSection: {
-          begin: "^\\s*\\[comment_[^\\]]*\\]",
-          end: "(?=^\\s*\\[[^\\]]*\\])",
+          begin: "^[ \\t]*\\[[ \\t]*comment_[^\\[\\]\\n]*\\][ \\t]*$",
+          end: "(?=^[ \\t]*\\[[^\\[\\]\\n]+\\][ \\t]*$)",
           name: "comment.block.section.ini",
           contentName: "comment.block.content.ini",
-          patterns: [
-            {
-              match: ".*",
-              name: "comment.block.ini",
+          patterns: [include("comment"), { begin: '"""', end: '"""', name: "comment.block.ini" }],
+        },
+        section: rule(...sectionPatterns),
+        memoryDefinition: {
+          match: `^[ \\t]*(@memory)\\s+(\\w+)\\s*([:=])\\s*(${memoryType})\\b(\\[\\])?`,
+          captures: {
+            1: scope("keyword.control.template.ini"),
+            2: scope("variable.other.memory.name.ini"),
+            3: separator,
+            4: scope("storage.type.memory.type.ini"),
+            5: scope("storage.modifier.memory.array.ini"),
+          },
+        },
+        templateKey: rule(
+          {
+            begin: "^[ \\t]*(@(?:global|define))\\s+([[:alpha:]_]\\w*)\\s*([:=])",
+            beginCaptures: {
+              1: scope("keyword.control.template.ini"),
+              2: scope("variable.other.definition.ini"),
+              3: separator,
             },
-          ],
-        },
-        comment: {
-          match: "#.*$",
-          name: "comment.line.number-sign.ini",
-        },
-        section: {
-          patterns: this.generateSectionPatterns(),
-        },
-        templateKey: {
-          patterns: [
+            end: "$",
+            patterns: [include("valueTypes")],
+          },
+          {
+            begin: "^[ \\t]*(@copyFromSection)\\s*([:=])",
+            beginCaptures: { 1: scope("keyword.control.template.ini"), 2: separator },
+            end: "$",
+            patterns: [match("[\\w.-]+", "variable.parameter.template.ini")],
+          },
+          {
+            begin: "^[ \\t]*(@copyFrom_skipThisSection)\\s*([:=])",
+            beginCaptures: { 1: scope("keyword.control.template.ini"), 2: separator },
+            end: "$",
+            patterns: [include("boolean")],
+          },
+        ),
+        keyvalue: rule(
+          keyValue(textKeys, expressions, quoted('"', "double"), quoted("'", "single")),
+          keyValue(
+            "defineUnitMemory",
             {
-              match: "^\\s*(@(?:copyFromSection|copyFrom_skipThisSection)):\\s*(.*)$",
+              match: `\\b(${memoryType})\\b(\\[\\])?\\s+(\\w+)`,
               captures: {
-                1: { name: "keyword.control.template.ini" },
-                2: { name: "variable.parameter.template.ini" },
+                1: scope("storage.type.memory.type.ini"),
+                2: scope("storage.modifier.memory.array.ini"),
+                3: scope("variable.other.memory.name.ini"),
               },
             },
-            {
-              match: "^\\s*(@(?:define|global))\\b",
-              name: "keyword.control.template.ini",
-            },
-            {
-              match: "(?<!\\w+:\\s*)(@\\w+)",
-              name: "keyword.control.template.ini",
-            },
-          ],
+            include("valueContent"),
+          ),
+          ...enumKeys,
+          keyValue(
+            alternatives(resourceKeys),
+            match(
+              `\\b(?:${alternatives(resourceNames)})(?=\\s*[-+:=])`,
+              "constant.language.enum.Prices_Resources.ini",
+            ),
+            include("valueContent"),
+          ),
+          keyValue(
+            "spawnUnits|unitsSpawnedOnDeath|spawnUnit",
+            spawnOptions("spawnUnits"),
+            include("valueContent"),
+          ),
+          keyValue(
+            "spawnProjectiles(?:OnEndOfLife|OnExplode|OnCreate)?",
+            spawnOptions("spawnProjectiles"),
+            include("valueContent"),
+          ),
+          keyValue(identifier, include("valueContent")),
+        ),
+        ignoreValue: {
+          match: "\\G[ \\t]*(IGNORE)[ \\t]*$",
+          captures: { 1: scope("constant.language.ignore.ini") },
         },
-        memoryDefinition: {
-          match: "^\\s*@memory\\s+(\\w+)\\s*:\\s*(unit|float|boolean|bool|number|string)(\\[\\])?",
-          captures: {
-            1: { name: "variable.other.memory.name.ini" },
-            2: { name: "storage.type.memory.type.ini" },
-            3: { name: "storage.modifier.memory.array.ini" },
-          },
-        },
-        keyvalue: {
-          begin: "^\\s*([A-Za-z0-9_\\.\\-]+)\\s*(:)",
-          beginCaptures: {
-            1: { name: "variable.other.key.ini" },
-            2: { name: "punctuation.separator.keyvalue.ini" },
-          },
-          end: "$",
-          name: "meta.key-value.ini",
-          patterns: [{ include: "#valueTypes" }, { include: "#comment" }],
-        },
-        valueTypes: this.generateValueTypePatterns(),
-        logicExpression: this.generateLogicExpressionPatterns(),
-        filePath: {
-          patterns: [
-            {
-              match: "\\b(ROOT:)?[^\\s,]+\\.(ini|txt|template|png|jpg|jpeg|ogg|wav|mp3)\\b",
-              name: "string.other.filepath.ini",
-            },
-          ],
-        },
-        customVariable: {
-          patterns: [
-            {
-              match: "\\$\\{[^}]+\\}",
-              name: "variable.other.placeholder.ini",
-            },
-            {
-              match: "\\bmemory\\.\\w+\\b",
-              name: "variable.other.memory.ini",
-            },
-            {
-              match: "\\bresource\\.\\w+\\b",
-              name: "variable.other.resource.ini",
-            },
-          ],
-        },
+        valueTypes: rule(multiline(include("valueContent")), include("valueContent")),
+        valueContent: rule(
+          expressions,
+          include("filePath"),
+          match(
+            "#(?:[a-fA-F0-9]{8}|[a-fA-F0-9]{6}|[a-fA-F0-9]{4}|[a-fA-F0-9]{3})\\b",
+            "constant.other.color.hex.ini",
+          ),
+          logic,
+        ),
+        filePath: match(
+          "(?<![\\w.])(?:ROOT:|CORE:|SHARED:)?(?:\\.{1,2}/|/)?[\\w./-]+\\.(?i:ini|txt|template|png|jpg|jpeg|ogg|wav|mp3)\\b",
+          "string.other.filepath.ini",
+        ),
+        interpolations: interpolations("$", "interpolations", "strings"),
+        blockInterpolations: interpolations(blockBoundary, "blockInterpolations", "blockStrings"),
+        strings: rule(quoted('"', "double"), quoted("'", "single")),
+        blockStrings: rule(
+          quoted('"', "double", blockBoundary, "blockInterpolations"),
+          quoted("'", "single", blockBoundary, "blockInterpolations"),
+        ),
+        interpolationMath: rule(
+          match("\\b(?:sqrt|tan)(?=\\s*\\()", "support.function.math.logic.ini"),
+          match("\\^", "keyword.operator.arithmetic.logic.ini"),
+        ),
+        boolean: match("\\b(?i:true|false)\\b", "constant.language.boolean.ini"),
+        numeric: match(`${number}\\b|\\b(?:NaN|Infinity)\\b`, "constant.numeric.ini"),
+        logicExpression: rule(
+          include("strings"),
+          match(`${number}(?:ms|s)\\b`, "constant.numeric.time.ini"),
+          include("numeric"),
+          include("boolean"),
+          match("\\b(?i:if)\\b", "keyword.control.conditional.ini"),
+          match("\\b(?i:and|or|not)\\b", "keyword.operator.logical.logic.ini"),
+          match("\\b(?:memory|resource)\\.\\w+", "variable.language.logic.ini"),
+          match(`\\b(?i:${alternatives(functions)})(?=\\s*\\()`, "support.function.logic.ini"),
+          match(`\\b(?i:${alternatives(references)})\\b`, "variable.language.logic.ini"),
+          match(`(?<=\\.)(?i:${alternatives(members)})\\b`, "variable.other.property.logic.ini"),
+          match("<=|>=|==|!=|[<>=]", "keyword.operator.comparison.logic.ini"),
+          match("[-+/*%]", "keyword.operator.arithmetic.logic.ini"),
+        ),
       },
     };
   }
 
-  // 辅助方法
-  escapeRegex(str) {
-    return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  }
-
-  normalizeType(type) {
-    if (!type) {
-      return "unknown";
-    }
-
-    const normalizedType = type
-      .toLowerCase()
-      .replace(/\s*\/\s*s$/, "") // 移除 "/ s" 后缀
-      .replace(/\([^)]*\)/g, "") // 移除括号内容
-      .replace(/\s+/g, "") // 移除空格
-      .split("/")[0] // 取第一个类型
-      .split(",")[0]; // 取第一个选项
-
-    // 类型映射
-    const typeMap = {
-      int: "number",
-      float: "number",
-      number: "number",
-      "static integer": "number",
-      logicnumber: "number",
-      degrees: "number",
-      bool: "boolean",
-      boolean: "boolean",
-      logicboolean: "boolean",
-      price: "price",
-      customprice: "price",
-      time: "time",
-      timeseconds: "time",
-      string: "string",
-      strings: "string",
-      localestring: "string",
-      enum: "enum",
-      file: "file",
-      image: "file",
-      sound: "file",
-      tags: "tags",
-      memory: "memory",
-    };
-
-    return typeMap[normalizedType] || "unknown";
-  }
-
-  getTypeScope(type) {
-    const scopeMap = {
-      number: "numeric",
-      boolean: "boolean",
-      price: "price",
-      time: "time",
-      string: "string",
-      enum: "enum",
-      file: "file",
-      tags: "tags",
-      memory: "memory",
-      unknown: "generic",
-    };
-
-    return scopeMap[type] || "generic";
-  }
-
-  // 主要方法
   generate() {
-    console.log("Generating data-driven syntax highlighting configuration...");
-
     const syntax = this.generateCompleteSyntax();
-
-    // 直接写入到最终的语法文件位置
-    const outputPath = path.join(__dirname, "..", "syntaxes", "ini.tmLanguage.json");
-    fs.writeFileSync(outputPath, JSON.stringify(syntax, null, 2), "utf8");
-
-    console.log(`Syntax highlighting configuration generated: ${outputPath}`);
-
-    // 输出简单统计信息到控制台
-    const stats = this.calculateStats();
-    console.log("Syntax statistics:", stats);
-
+    fs.writeFileSync(outputPath, JSON.stringify(syntax, null, 2) + "\n");
+    console.log(`Generated ${outputPath}`);
     return syntax;
   }
-
-  calculateStats() {
-    const stats = {
-      sectionsCount: this.sectionsData.data.length,
-      totalProperties: Object.values(this.propertyData).reduce(
-        (sum, props) => sum + props.length,
-        0,
-      ),
-      propertiesBySection: Object.fromEntries(
-        Object.entries(this.propertyData).map(([name, props]) => [name, props.length]),
-      ),
-    };
-
-    // 统计类型分布
-    const typeDistribution = {};
-    Object.values(this.propertyData).forEach((properties) => {
-      properties.forEach((prop) => {
-        const type = this.normalizeType(prop.type);
-        typeDistribution[type] = (typeDistribution[type] || 0) + 1;
-      });
-    });
-    stats.typeDistribution = typeDistribution;
-
-    return stats;
-  }
 }
 
-// 运行生成器
-if (require.main === module) {
-  const generator = new SyntaxGenerator();
-  generator.generate();
+if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url) {
+  new SyntaxGenerator().generate();
 }
-
-module.exports = SyntaxGenerator;

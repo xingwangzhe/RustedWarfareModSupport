@@ -3,537 +3,2055 @@
   "scopeName": "source.ini",
   "patterns": [
     {
+      "include": "#comment"
+    },
+    {
       "include": "#multilineComment"
     },
     {
       "include": "#commentSection"
     },
     {
-      "include": "#multistring"
-    },
-    {
-      "include": "#comment"
-    },
-    {
       "include": "#section"
     },
     {
-      "include": "#templateKey"
+      "include": "#memoryDefinition"
     },
     {
-      "include": "#memoryDefinition"
+      "include": "#templateKey"
     },
     {
       "include": "#keyvalue"
     }
   ],
   "repository": {
-    "multistring": {
-      "begin": "\"\"\"",
+    "comment": {
+      "match": "^[ \\t]*(#.*)$",
+      "captures": {
+        "1": {
+          "name": "comment.line.number-sign.ini"
+        }
+      }
+    },
+    "multilineComment": {
+      "begin": "^[ \\t]*\"\"\"",
       "end": "\"\"\"",
-      "name": "string.quoted.triple.ini",
+      "name": "comment.block.ini"
+    },
+    "commentSection": {
+      "begin": "^[ \\t]*\\[[ \\t]*comment_[^\\[\\]\\n]*\\][ \\t]*$",
+      "end": "(?=^[ \\t]*\\[[^\\[\\]\\n]+\\][ \\t]*$)",
+      "name": "comment.block.section.ini",
+      "contentName": "comment.block.content.ini",
       "patterns": [
         {
-          "include": "#logicExpression"
+          "include": "#comment"
+        },
+        {
+          "begin": "\"\"\"",
+          "end": "\"\"\"",
+          "name": "comment.block.ini"
+        }
+      ]
+    },
+    "section": {
+      "patterns": [
+        {
+          "match": "^[ \\t]*((\\[)[ \\t]*(core)[ \\t]*(\\]))[ \\t]*$",
+          "captures": {
+            "1": {
+              "name": "entity.name.section.core.ini"
+            },
+            "2": {
+              "name": "punctuation.definition.section.begin.ini"
+            },
+            "3": {
+              "name": "keyword.control.section.core.ini"
+            },
+            "4": {
+              "name": "punctuation.definition.section.end.ini"
+            }
+          }
+        },
+        {
+          "match": "^[ \\t]*((\\[)[ \\t]*(graphics)[ \\t]*(\\]))[ \\t]*$",
+          "captures": {
+            "1": {
+              "name": "entity.name.section.standard.ini"
+            },
+            "2": {
+              "name": "punctuation.definition.section.begin.ini"
+            },
+            "3": {
+              "name": "keyword.control.section.standard.ini"
+            },
+            "4": {
+              "name": "punctuation.definition.section.end.ini"
+            }
+          }
+        },
+        {
+          "match": "^[ \\t]*((\\[)[ \\t]*(attack)[ \\t]*(\\]))[ \\t]*$",
+          "captures": {
+            "1": {
+              "name": "entity.name.section.standard.ini"
+            },
+            "2": {
+              "name": "punctuation.definition.section.begin.ini"
+            },
+            "3": {
+              "name": "keyword.control.section.standard.ini"
+            },
+            "4": {
+              "name": "punctuation.definition.section.end.ini"
+            }
+          }
+        },
+        {
+          "match": "^[ \\t]*((\\[)[ \\t]*(movement)[ \\t]*(\\]))[ \\t]*$",
+          "captures": {
+            "1": {
+              "name": "entity.name.section.standard.ini"
+            },
+            "2": {
+              "name": "punctuation.definition.section.begin.ini"
+            },
+            "3": {
+              "name": "keyword.control.section.standard.ini"
+            },
+            "4": {
+              "name": "punctuation.definition.section.end.ini"
+            }
+          }
+        },
+        {
+          "match": "^[ \\t]*((\\[)[ \\t]*(ai)[ \\t]*(\\]))[ \\t]*$",
+          "captures": {
+            "1": {
+              "name": "entity.name.section.standard.ini"
+            },
+            "2": {
+              "name": "punctuation.definition.section.begin.ini"
+            },
+            "3": {
+              "name": "keyword.control.section.standard.ini"
+            },
+            "4": {
+              "name": "punctuation.definition.section.end.ini"
+            }
+          }
+        },
+        {
+          "match": "^[ \\t]*((\\[)[ \\t]*(mod)[ \\t]*(\\]))[ \\t]*$",
+          "captures": {
+            "1": {
+              "name": "entity.name.section.standard.ini"
+            },
+            "2": {
+              "name": "punctuation.definition.section.begin.ini"
+            },
+            "3": {
+              "name": "keyword.control.section.standard.ini"
+            },
+            "4": {
+              "name": "punctuation.definition.section.end.ini"
+            }
+          }
+        },
+        {
+          "match": "^[ \\t]*((\\[)[ \\t]*(music)[ \\t]*(\\]))[ \\t]*$",
+          "captures": {
+            "1": {
+              "name": "entity.name.section.standard.ini"
+            },
+            "2": {
+              "name": "punctuation.definition.section.begin.ini"
+            },
+            "3": {
+              "name": "keyword.control.section.standard.ini"
+            },
+            "4": {
+              "name": "punctuation.definition.section.end.ini"
+            }
+          }
+        },
+        {
+          "match": "^[ \\t]*((\\[)[ \\t]*(canBuild)(_)([^\\[\\]\\n]+?)[ \\t]*(\\]))[ \\t]*$",
+          "captures": {
+            "1": {
+              "name": "entity.name.section.canBuild.ini"
+            },
+            "2": {
+              "name": "punctuation.definition.section.begin.ini"
+            },
+            "3": {
+              "name": "keyword.control.section.canBuild.ini"
+            },
+            "4": {
+              "name": "punctuation.separator.section.ini"
+            },
+            "5": {
+              "name": "variable.parameter.section.canBuild.ini"
+            },
+            "6": {
+              "name": "punctuation.definition.section.end.ini"
+            }
+          }
+        },
+        {
+          "match": "^[ \\t]*((\\[)[ \\t]*(turret)(_)([^\\[\\]\\n]+?)[ \\t]*(\\]))[ \\t]*$",
+          "captures": {
+            "1": {
+              "name": "entity.name.section.turret.ini"
+            },
+            "2": {
+              "name": "punctuation.definition.section.begin.ini"
+            },
+            "3": {
+              "name": "keyword.control.section.turret.ini"
+            },
+            "4": {
+              "name": "punctuation.separator.section.ini"
+            },
+            "5": {
+              "name": "variable.parameter.section.turret.ini"
+            },
+            "6": {
+              "name": "punctuation.definition.section.end.ini"
+            }
+          }
+        },
+        {
+          "match": "^[ \\t]*((\\[)[ \\t]*(projectile)(_)([^\\[\\]\\n]+?)[ \\t]*(\\]))[ \\t]*$",
+          "captures": {
+            "1": {
+              "name": "entity.name.section.projectile.ini"
+            },
+            "2": {
+              "name": "punctuation.definition.section.begin.ini"
+            },
+            "3": {
+              "name": "keyword.control.section.projectile.ini"
+            },
+            "4": {
+              "name": "punctuation.separator.section.ini"
+            },
+            "5": {
+              "name": "variable.parameter.section.projectile.ini"
+            },
+            "6": {
+              "name": "punctuation.definition.section.end.ini"
+            }
+          }
+        },
+        {
+          "match": "^[ \\t]*((\\[)[ \\t]*(leg)(_)(\\d+)[ \\t]*(\\]))[ \\t]*$",
+          "captures": {
+            "1": {
+              "name": "entity.name.section.leg.ini"
+            },
+            "2": {
+              "name": "punctuation.definition.section.begin.ini"
+            },
+            "3": {
+              "name": "keyword.control.section.leg.ini"
+            },
+            "4": {
+              "name": "punctuation.separator.section.ini"
+            },
+            "5": {
+              "name": "variable.parameter.section.leg.ini"
+            },
+            "6": {
+              "name": "punctuation.definition.section.end.ini"
+            }
+          }
+        },
+        {
+          "match": "^[ \\t]*((\\[)[ \\t]*(arm)(_)(\\d+)[ \\t]*(\\]))[ \\t]*$",
+          "captures": {
+            "1": {
+              "name": "entity.name.section.arm.ini"
+            },
+            "2": {
+              "name": "punctuation.definition.section.begin.ini"
+            },
+            "3": {
+              "name": "keyword.control.section.arm.ini"
+            },
+            "4": {
+              "name": "punctuation.separator.section.ini"
+            },
+            "5": {
+              "name": "variable.parameter.section.arm.ini"
+            },
+            "6": {
+              "name": "punctuation.definition.section.end.ini"
+            }
+          }
+        },
+        {
+          "match": "^[ \\t]*((\\[)[ \\t]*(attachment)(_)([^\\[\\]\\n]+?)[ \\t]*(\\]))[ \\t]*$",
+          "captures": {
+            "1": {
+              "name": "entity.name.section.attachment.ini"
+            },
+            "2": {
+              "name": "punctuation.definition.section.begin.ini"
+            },
+            "3": {
+              "name": "keyword.control.section.attachment.ini"
+            },
+            "4": {
+              "name": "punctuation.separator.section.ini"
+            },
+            "5": {
+              "name": "variable.parameter.section.attachment.ini"
+            },
+            "6": {
+              "name": "punctuation.definition.section.end.ini"
+            }
+          }
+        },
+        {
+          "match": "^[ \\t]*((\\[)[ \\t]*(action)(_)([^\\[\\]\\n]+?)[ \\t]*(\\]))[ \\t]*$",
+          "captures": {
+            "1": {
+              "name": "entity.name.section.action.ini"
+            },
+            "2": {
+              "name": "punctuation.definition.section.begin.ini"
+            },
+            "3": {
+              "name": "keyword.control.section.action.ini"
+            },
+            "4": {
+              "name": "punctuation.separator.section.ini"
+            },
+            "5": {
+              "name": "variable.parameter.section.action.ini"
+            },
+            "6": {
+              "name": "punctuation.definition.section.end.ini"
+            }
+          }
+        },
+        {
+          "match": "^[ \\t]*((\\[)[ \\t]*(hiddenAction)(_)([^\\[\\]\\n]+?)[ \\t]*(\\]))[ \\t]*$",
+          "captures": {
+            "1": {
+              "name": "entity.name.section.hiddenAction.ini"
+            },
+            "2": {
+              "name": "punctuation.definition.section.begin.ini"
+            },
+            "3": {
+              "name": "keyword.control.section.hiddenAction.ini"
+            },
+            "4": {
+              "name": "punctuation.separator.section.ini"
+            },
+            "5": {
+              "name": "variable.parameter.section.hiddenAction.ini"
+            },
+            "6": {
+              "name": "punctuation.definition.section.end.ini"
+            }
+          }
+        },
+        {
+          "match": "^[ \\t]*((\\[)[ \\t]*(effect)(_)([^\\[\\]\\n]+?)[ \\t]*(\\]))[ \\t]*$",
+          "captures": {
+            "1": {
+              "name": "entity.name.section.effect.ini"
+            },
+            "2": {
+              "name": "punctuation.definition.section.begin.ini"
+            },
+            "3": {
+              "name": "keyword.control.section.effect.ini"
+            },
+            "4": {
+              "name": "punctuation.separator.section.ini"
+            },
+            "5": {
+              "name": "variable.parameter.section.effect.ini"
+            },
+            "6": {
+              "name": "punctuation.definition.section.end.ini"
+            }
+          }
+        },
+        {
+          "match": "^[ \\t]*((\\[)[ \\t]*(animation)(_)([^\\[\\]\\n]+?)[ \\t]*(\\]))[ \\t]*$",
+          "captures": {
+            "1": {
+              "name": "entity.name.section.animation.ini"
+            },
+            "2": {
+              "name": "punctuation.definition.section.begin.ini"
+            },
+            "3": {
+              "name": "keyword.control.section.animation.ini"
+            },
+            "4": {
+              "name": "punctuation.separator.section.ini"
+            },
+            "5": {
+              "name": "variable.parameter.section.animation.ini"
+            },
+            "6": {
+              "name": "punctuation.definition.section.end.ini"
+            }
+          }
+        },
+        {
+          "match": "^[ \\t]*((\\[)[ \\t]*(placementRule)(_)([^\\[\\]\\n]+?)[ \\t]*(\\]))[ \\t]*$",
+          "captures": {
+            "1": {
+              "name": "entity.name.section.placementRule.ini"
+            },
+            "2": {
+              "name": "punctuation.definition.section.begin.ini"
+            },
+            "3": {
+              "name": "keyword.control.section.placementRule.ini"
+            },
+            "4": {
+              "name": "punctuation.separator.section.ini"
+            },
+            "5": {
+              "name": "variable.parameter.section.placementRule.ini"
+            },
+            "6": {
+              "name": "punctuation.definition.section.end.ini"
+            }
+          }
+        },
+        {
+          "match": "^[ \\t]*((\\[)[ \\t]*(global_resource)(_)([^\\[\\]\\n]+?)[ \\t]*(\\]))[ \\t]*$",
+          "captures": {
+            "1": {
+              "name": "entity.name.section.global_resource.ini"
+            },
+            "2": {
+              "name": "punctuation.definition.section.begin.ini"
+            },
+            "3": {
+              "name": "keyword.control.section.global_resource.ini"
+            },
+            "4": {
+              "name": "punctuation.separator.section.ini"
+            },
+            "5": {
+              "name": "variable.parameter.section.global_resource.ini"
+            },
+            "6": {
+              "name": "punctuation.definition.section.end.ini"
+            }
+          }
+        },
+        {
+          "match": "^[ \\t]*((\\[)[ \\t]*(resource)(_)([^\\[\\]\\n]+?)[ \\t]*(\\]))[ \\t]*$",
+          "captures": {
+            "1": {
+              "name": "entity.name.section.resource.ini"
+            },
+            "2": {
+              "name": "punctuation.definition.section.begin.ini"
+            },
+            "3": {
+              "name": "keyword.control.section.resource.ini"
+            },
+            "4": {
+              "name": "punctuation.separator.section.ini"
+            },
+            "5": {
+              "name": "variable.parameter.section.resource.ini"
+            },
+            "6": {
+              "name": "punctuation.definition.section.end.ini"
+            }
+          }
+        },
+        {
+          "match": "^[ \\t]*((\\[)[ \\t]*(decal)(_)([^\\[\\]\\n]+?)[ \\t]*(\\]))[ \\t]*$",
+          "captures": {
+            "1": {
+              "name": "entity.name.section.decal.ini"
+            },
+            "2": {
+              "name": "punctuation.definition.section.begin.ini"
+            },
+            "3": {
+              "name": "keyword.control.section.decal.ini"
+            },
+            "4": {
+              "name": "punctuation.separator.section.ini"
+            },
+            "5": {
+              "name": "variable.parameter.section.decal.ini"
+            },
+            "6": {
+              "name": "punctuation.definition.section.end.ini"
+            }
+          }
+        },
+        {
+          "match": "^[ \\t]*((\\[)[ \\t]*(template)(_)([^\\[\\]\\n]*?)[ \\t]*(\\]))[ \\t]*$",
+          "captures": {
+            "1": {
+              "name": "entity.name.section.template.ini"
+            },
+            "2": {
+              "name": "punctuation.definition.section.begin.ini"
+            },
+            "3": {
+              "name": "keyword.control.section.template.ini"
+            },
+            "4": {
+              "name": "punctuation.separator.section.ini"
+            },
+            "5": {
+              "name": "variable.parameter.section.template.ini"
+            },
+            "6": {
+              "name": "punctuation.definition.section.end.ini"
+            }
+          }
+        },
+        {
+          "match": "^[ \\t]*((\\[)[ \\t]*([^\\[\\]\\n]+?)[ \\t]*(\\]))[ \\t]*$",
+          "captures": {
+            "1": {
+              "name": "entity.name.section.generic.ini"
+            },
+            "2": {
+              "name": "punctuation.definition.section.begin.ini"
+            },
+            "3": {
+              "name": "variable.other.section.generic.ini"
+            },
+            "4": {
+              "name": "punctuation.definition.section.end.ini"
+            }
+          }
+        }
+      ]
+    },
+    "memoryDefinition": {
+      "match": "^[ \\t]*(@memory)\\s+(\\w+)\\s*([:=])\\s*((?:boolean|bool|float|number|unit|string|text))\\b(\\[\\])?",
+      "captures": {
+        "1": {
+          "name": "keyword.control.template.ini"
+        },
+        "2": {
+          "name": "variable.other.memory.name.ini"
+        },
+        "3": {
+          "name": "punctuation.separator.keyvalue.ini"
+        },
+        "4": {
+          "name": "storage.type.memory.type.ini"
+        },
+        "5": {
+          "name": "storage.modifier.memory.array.ini"
+        }
+      }
+    },
+    "templateKey": {
+      "patterns": [
+        {
+          "begin": "^[ \\t]*(@(?:global|define))\\s+([[:alpha:]_]\\w*)\\s*([:=])",
+          "beginCaptures": {
+            "1": {
+              "name": "keyword.control.template.ini"
+            },
+            "2": {
+              "name": "variable.other.definition.ini"
+            },
+            "3": {
+              "name": "punctuation.separator.keyvalue.ini"
+            }
+          },
+          "end": "$",
+          "patterns": [
+            {
+              "include": "#valueTypes"
+            }
+          ]
+        },
+        {
+          "begin": "^[ \\t]*(@copyFromSection)\\s*([:=])",
+          "beginCaptures": {
+            "1": {
+              "name": "keyword.control.template.ini"
+            },
+            "2": {
+              "name": "punctuation.separator.keyvalue.ini"
+            }
+          },
+          "end": "$",
+          "patterns": [
+            {
+              "match": "[\\w.-]+",
+              "name": "variable.parameter.template.ini"
+            }
+          ]
+        },
+        {
+          "begin": "^[ \\t]*(@copyFrom_skipThisSection)\\s*([:=])",
+          "beginCaptures": {
+            "1": {
+              "name": "keyword.control.template.ini"
+            },
+            "2": {
+              "name": "punctuation.separator.keyvalue.ini"
+            }
+          },
+          "end": "$",
+          "patterns": [
+            {
+              "include": "#boolean"
+            }
+          ]
+        }
+      ]
+    },
+    "keyvalue": {
+      "patterns": [
+        {
+          "begin": "^[ \\t]*((?:text|textPostFix|description|displayText|displayDescription|displayName(?:Short)?|title|isLocked(?:Alt2?)?Message|cannotPlaceMessage|builtFrom_\\d+_(?:isLockedMessage|tooltip)|showMessageTo(?:Player|AllPlayers|AllEnemyPlayers)|debugMessage)(?:_[A-Za-z][\\w-]*)?)[ \\t]*([:=])",
+          "beginCaptures": {
+            "1": {
+              "name": "variable.other.key.ini"
+            },
+            "2": {
+              "name": "punctuation.separator.keyvalue.ini"
+            }
+          },
+          "end": "$",
+          "name": "meta.key-value.ini",
+          "patterns": [
+            {
+              "include": "#ignoreValue"
+            },
+            {
+              "begin": "\"\"\"",
+              "end": "\"\"\"",
+              "name": "string.quoted.triple.ini",
+              "patterns": [
+                {
+                  "include": "#blockInterpolations"
+                },
+                {
+                  "include": "#blockStrings"
+                },
+                {
+                  "include": "#interpolations"
+                },
+                {
+                  "begin": "(?<!\\w)\"",
+                  "end": "$|\"",
+                  "name": "string.quoted.double.ini",
+                  "patterns": [
+                    {
+                      "match": "\\\\.",
+                      "name": "constant.character.escape.ini"
+                    },
+                    {
+                      "include": "#interpolations"
+                    }
+                  ]
+                },
+                {
+                  "begin": "(?<!\\w)'",
+                  "end": "$|'",
+                  "name": "string.quoted.single.ini",
+                  "patterns": [
+                    {
+                      "match": "\\\\.",
+                      "name": "constant.character.escape.ini"
+                    },
+                    {
+                      "include": "#interpolations"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "include": "#interpolations"
+            },
+            {
+              "begin": "(?<!\\w)\"",
+              "end": "$|\"",
+              "name": "string.quoted.double.ini",
+              "patterns": [
+                {
+                  "match": "\\\\.",
+                  "name": "constant.character.escape.ini"
+                },
+                {
+                  "include": "#interpolations"
+                }
+              ]
+            },
+            {
+              "begin": "(?<!\\w)'",
+              "end": "$|'",
+              "name": "string.quoted.single.ini",
+              "patterns": [
+                {
+                  "match": "\\\\.",
+                  "name": "constant.character.escape.ini"
+                },
+                {
+                  "include": "#interpolations"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "begin": "^[ \\t]*(defineUnitMemory)[ \\t]*([:=])",
+          "beginCaptures": {
+            "1": {
+              "name": "variable.other.key.ini"
+            },
+            "2": {
+              "name": "punctuation.separator.keyvalue.ini"
+            }
+          },
+          "end": "$",
+          "name": "meta.key-value.ini",
+          "patterns": [
+            {
+              "include": "#ignoreValue"
+            },
+            {
+              "begin": "\"\"\"",
+              "end": "\"\"\"",
+              "name": "string.quoted.triple.ini",
+              "patterns": [
+                {
+                  "include": "#blockInterpolations"
+                },
+                {
+                  "include": "#blockStrings"
+                },
+                {
+                  "match": "\\b((?:boolean|bool|float|number|unit|string|text))\\b(\\[\\])?\\s+(\\w+)",
+                  "captures": {
+                    "1": {
+                      "name": "storage.type.memory.type.ini"
+                    },
+                    "2": {
+                      "name": "storage.modifier.memory.array.ini"
+                    },
+                    "3": {
+                      "name": "variable.other.memory.name.ini"
+                    }
+                  }
+                },
+                {
+                  "include": "#valueContent"
+                }
+              ]
+            },
+            {
+              "match": "\\b((?:boolean|bool|float|number|unit|string|text))\\b(\\[\\])?\\s+(\\w+)",
+              "captures": {
+                "1": {
+                  "name": "storage.type.memory.type.ini"
+                },
+                "2": {
+                  "name": "storage.modifier.memory.array.ini"
+                },
+                "3": {
+                  "name": "variable.other.memory.name.ini"
+                }
+              }
+            },
+            {
+              "include": "#valueContent"
+            }
+          ]
+        },
+        {
+          "begin": "^[ \\t]*(addWaypoint_target_nearestUnit_team)[ \\t]*([:=])",
+          "beginCaptures": {
+            "1": {
+              "name": "variable.other.key.ini"
+            },
+            "2": {
+              "name": "punctuation.separator.keyvalue.ini"
+            }
+          },
+          "end": "$",
+          "name": "meta.key-value.ini",
+          "patterns": [
+            {
+              "include": "#ignoreValue"
+            },
+            {
+              "begin": "\"\"\"",
+              "end": "\"\"\"",
+              "name": "string.quoted.triple.ini",
+              "patterns": [
+                {
+                  "include": "#blockInterpolations"
+                },
+                {
+                  "include": "#blockStrings"
+                },
+                {
+                  "match": "\\b(?:ally|allyNotOwn|any|enemy|neutral|notOwn|own)\\b",
+                  "name": "constant.language.enum.addWaypoint_target_nearestUnit_team.ini"
+                },
+                {
+                  "include": "#valueContent"
+                }
+              ]
+            },
+            {
+              "match": "\\b(?:ally|allyNotOwn|any|enemy|neutral|notOwn|own)\\b",
+              "name": "constant.language.enum.addWaypoint_target_nearestUnit_team.ini"
+            },
+            {
+              "include": "#valueContent"
+            }
+          ]
+        },
+        {
+          "begin": "^[ \\t]*(addWaypoint_type)[ \\t]*([:=])",
+          "beginCaptures": {
+            "1": {
+              "name": "variable.other.key.ini"
+            },
+            "2": {
+              "name": "punctuation.separator.keyvalue.ini"
+            }
+          },
+          "end": "$",
+          "name": "meta.key-value.ini",
+          "patterns": [
+            {
+              "include": "#ignoreValue"
+            },
+            {
+              "begin": "\"\"\"",
+              "end": "\"\"\"",
+              "name": "string.quoted.triple.ini",
+              "patterns": [
+                {
+                  "include": "#blockInterpolations"
+                },
+                {
+                  "include": "#blockStrings"
+                },
+                {
+                  "match": "\\b(?:attack|attackMove|build|follow|guard|loadInto|loadUp|move|reclaim|repair|setPassiveTarget|touchTarget)\\b",
+                  "name": "constant.language.enum.addWaypoint_type.ini"
+                },
+                {
+                  "include": "#valueContent"
+                }
+              ]
+            },
+            {
+              "match": "\\b(?:attack|attackMove|build|follow|guard|loadInto|loadUp|move|reclaim|repair|setPassiveTarget|touchTarget)\\b",
+              "name": "constant.language.enum.addWaypoint_type.ini"
+            },
+            {
+              "include": "#valueContent"
+            }
+          ]
+        },
+        {
+          "begin": "^[ \\t]*(attackMovement)[ \\t]*([:=])",
+          "beginCaptures": {
+            "1": {
+              "name": "variable.other.key.ini"
+            },
+            "2": {
+              "name": "punctuation.separator.keyvalue.ini"
+            }
+          },
+          "end": "$",
+          "name": "meta.key-value.ini",
+          "patterns": [
+            {
+              "include": "#ignoreValue"
+            },
+            {
+              "begin": "\"\"\"",
+              "end": "\"\"\"",
+              "name": "string.quoted.triple.ini",
+              "patterns": [
+                {
+                  "include": "#blockInterpolations"
+                },
+                {
+                  "include": "#blockStrings"
+                },
+                {
+                  "match": "\\b(?:bomber|normal)\\b",
+                  "name": "constant.language.enum.attackMovement.ini"
+                },
+                {
+                  "include": "#valueContent"
+                }
+              ]
+            },
+            {
+              "match": "\\b(?:bomber|normal)\\b",
+              "name": "constant.language.enum.attackMovement.ini"
+            },
+            {
+              "include": "#valueContent"
+            }
+          ]
+        },
+        {
+          "begin": "^[ \\t]*(autoTriggerCheckRate)[ \\t]*([:=])",
+          "beginCaptures": {
+            "1": {
+              "name": "variable.other.key.ini"
+            },
+            "2": {
+              "name": "punctuation.separator.keyvalue.ini"
+            }
+          },
+          "end": "$",
+          "name": "meta.key-value.ini",
+          "patterns": [
+            {
+              "include": "#ignoreValue"
+            },
+            {
+              "begin": "\"\"\"",
+              "end": "\"\"\"",
+              "name": "string.quoted.triple.ini",
+              "patterns": [
+                {
+                  "include": "#blockInterpolations"
+                },
+                {
+                  "include": "#blockStrings"
+                },
+                {
+                  "match": "\\b(?:every4Frames|every8Frames|everyFrame)\\b",
+                  "name": "constant.language.enum.autoTriggerCheckRate.ini"
+                },
+                {
+                  "include": "#valueContent"
+                }
+              ]
+            },
+            {
+              "match": "\\b(?:every4Frames|every8Frames|everyFrame)\\b",
+              "name": "constant.language.enum.autoTriggerCheckRate.ini"
+            },
+            {
+              "include": "#valueContent"
+            }
+          ]
+        },
+        {
+          "begin": "^[ \\t]*(autoTriggerOnEvent)[ \\t]*([:=])",
+          "beginCaptures": {
+            "1": {
+              "name": "variable.other.key.ini"
+            },
+            "2": {
+              "name": "punctuation.separator.keyvalue.ini"
+            }
+          },
+          "end": "$",
+          "name": "meta.key-value.ini",
+          "patterns": [
+            {
+              "include": "#ignoreValue"
+            },
+            {
+              "begin": "\"\"\"",
+              "end": "\"\"\"",
+              "name": "string.quoted.triple.ini",
+              "patterns": [
+                {
+                  "include": "#blockInterpolations"
+                },
+                {
+                  "include": "#blockStrings"
+                },
+                {
+                  "match": "\\b(?:attachmentRemoved|completeAndActive|created|destroyed|enteredTransport|killedAnyUnit|leftTransport|newMessage|newWaypointGivenByPlayer|queueItemAdded|queueItemCancelled|queuedUnitFinished|teamChanged|teleported|tookDamage|touchTargetSuccess|transportUnloadedOrRemovedUnit|transportingNewUnit)\\b",
+                  "name": "constant.language.enum.autoTriggerOnEvent.ini"
+                },
+                {
+                  "include": "#valueContent"
+                }
+              ]
+            },
+            {
+              "match": "\\b(?:attachmentRemoved|completeAndActive|created|destroyed|enteredTransport|killedAnyUnit|leftTransport|newMessage|newWaypointGivenByPlayer|queueItemAdded|queueItemCancelled|queuedUnitFinished|teamChanged|teleported|tookDamage|touchTargetSuccess|transportUnloadedOrRemovedUnit|transportingNewUnit)\\b",
+              "name": "constant.language.enum.autoTriggerOnEvent.ini"
+            },
+            {
+              "include": "#valueContent"
+            }
+          ]
+        },
+        {
+          "begin": "^[ \\t]*(convertTo_keepCurrentFields)[ \\t]*([:=])",
+          "beginCaptures": {
+            "1": {
+              "name": "variable.other.key.ini"
+            },
+            "2": {
+              "name": "punctuation.separator.keyvalue.ini"
+            }
+          },
+          "end": "$",
+          "name": "meta.key-value.ini",
+          "patterns": [
+            {
+              "include": "#ignoreValue"
+            },
+            {
+              "begin": "\"\"\"",
+              "end": "\"\"\"",
+              "name": "string.quoted.triple.ini",
+              "patterns": [
+                {
+                  "include": "#blockInterpolations"
+                },
+                {
+                  "include": "#blockStrings"
+                },
+                {
+                  "match": "\\b(?:armour|energy|fogOfWarSightRange|heightTarget|hp|mass|maxAttackRange|maxEnergy|maxHp|maxShield|maxTurnSpeed|moveSpeed|nanoFactorySpeed|selfRegenRate|shield|shieldRegen|shootDamageMultiplier|shootDelayMultiplier)\\b",
+                  "name": "constant.language.enum.convertTo_keepCurrentFields.ini"
+                },
+                {
+                  "include": "#valueContent"
+                }
+              ]
+            },
+            {
+              "match": "\\b(?:armour|energy|fogOfWarSightRange|heightTarget|hp|mass|maxAttackRange|maxEnergy|maxHp|maxShield|maxTurnSpeed|moveSpeed|nanoFactorySpeed|selfRegenRate|shield|shieldRegen|shootDamageMultiplier|shootDelayMultiplier)\\b",
+              "name": "constant.language.enum.convertTo_keepCurrentFields.ini"
+            },
+            {
+              "include": "#valueContent"
+            }
+          ]
+        },
+        {
+          "begin": "^[ \\t]*(displayDigitGrouping)[ \\t]*([:=])",
+          "beginCaptures": {
+            "1": {
+              "name": "variable.other.key.ini"
+            },
+            "2": {
+              "name": "punctuation.separator.keyvalue.ini"
+            }
+          },
+          "end": "$",
+          "name": "meta.key-value.ini",
+          "patterns": [
+            {
+              "include": "#ignoreValue"
+            },
+            {
+              "begin": "\"\"\"",
+              "end": "\"\"\"",
+              "name": "string.quoted.triple.ini",
+              "patterns": [
+                {
+                  "include": "#blockInterpolations"
+                },
+                {
+                  "include": "#blockStrings"
+                },
+                {
+                  "match": "\\b(?:comma|none|space)\\b",
+                  "name": "constant.language.enum.displayDigitGrouping.ini"
+                },
+                {
+                  "include": "#valueContent"
+                }
+              ]
+            },
+            {
+              "match": "\\b(?:comma|none|space)\\b",
+              "name": "constant.language.enum.displayDigitGrouping.ini"
+            },
+            {
+              "include": "#valueContent"
+            }
+          ]
+        },
+        {
+          "begin": "^[ \\t]*(displayType)[ \\t]*([:=])",
+          "beginCaptures": {
+            "1": {
+              "name": "variable.other.key.ini"
+            },
+            "2": {
+              "name": "punctuation.separator.keyvalue.ini"
+            }
+          },
+          "end": "$",
+          "name": "meta.key-value.ini",
+          "patterns": [
+            {
+              "include": "#ignoreValue"
+            },
+            {
+              "begin": "\"\"\"",
+              "end": "\"\"\"",
+              "name": "string.quoted.triple.ini",
+              "patterns": [
+                {
+                  "include": "#blockInterpolations"
+                },
+                {
+                  "include": "#blockStrings"
+                },
+                {
+                  "match": "\\b(?:action|building|infoOnly|infoOnlyNoBox|infoOnlyStockpile|none|queueUnit|rally|upgrade)\\b",
+                  "name": "constant.language.enum.displayType.ini"
+                },
+                {
+                  "include": "#valueContent"
+                }
+              ]
+            },
+            {
+              "match": "\\b(?:action|building|infoOnly|infoOnlyNoBox|infoOnlyStockpile|none|queueUnit|rally|upgrade)\\b",
+              "name": "constant.language.enum.displayType.ini"
+            },
+            {
+              "include": "#valueContent"
+            }
+          ]
+        },
+        {
+          "begin": "^[ \\t]*(drawLayer)[ \\t]*([:=])",
+          "beginCaptures": {
+            "1": {
+              "name": "variable.other.key.ini"
+            },
+            "2": {
+              "name": "punctuation.separator.keyvalue.ini"
+            }
+          },
+          "end": "$",
+          "name": "meta.key-value.ini",
+          "patterns": [
+            {
+              "include": "#ignoreValue"
+            },
+            {
+              "begin": "\"\"\"",
+              "end": "\"\"\"",
+              "name": "string.quoted.triple.ini",
+              "patterns": [
+                {
+                  "include": "#blockInterpolations"
+                },
+                {
+                  "include": "#blockStrings"
+                },
+                {
+                  "match": "\\b(?:air|bottom|experimentals|ground|ground2|top|underwater|wreaks)\\b",
+                  "name": "constant.language.enum.drawLayer.ini"
+                },
+                {
+                  "include": "#valueContent"
+                }
+              ]
+            },
+            {
+              "match": "\\b(?:air|bottom|experimentals|ground|ground2|top|underwater|wreaks)\\b",
+              "name": "constant.language.enum.drawLayer.ini"
+            },
+            {
+              "include": "#valueContent"
+            }
+          ]
+        },
+        {
+          "begin": "^[ \\t]*(drawType)[ \\t]*([:=])",
+          "beginCaptures": {
+            "1": {
+              "name": "variable.other.key.ini"
+            },
+            "2": {
+              "name": "punctuation.separator.keyvalue.ini"
+            }
+          },
+          "end": "$",
+          "name": "meta.key-value.ini",
+          "patterns": [
+            {
+              "include": "#ignoreValue"
+            },
+            {
+              "begin": "\"\"\"",
+              "end": "\"\"\"",
+              "name": "string.quoted.triple.ini",
+              "patterns": [
+                {
+                  "include": "#blockInterpolations"
+                },
+                {
+                  "include": "#blockStrings"
+                },
+                {
+                  "match": "\\b(?:displacement|normal)\\b",
+                  "name": "constant.language.enum.drawType.ini"
+                },
+                {
+                  "include": "#valueContent"
+                }
+              ]
+            },
+            {
+              "match": "\\b(?:displacement|normal)\\b",
+              "name": "constant.language.enum.drawType.ini"
+            },
+            {
+              "include": "#valueContent"
+            }
+          ]
+        },
+        {
+          "begin": "^[ \\t]*(fireTurretXAtGround_onlyOverPassableTileOf)[ \\t]*([:=])",
+          "beginCaptures": {
+            "1": {
+              "name": "variable.other.key.ini"
+            },
+            "2": {
+              "name": "punctuation.separator.keyvalue.ini"
+            }
+          },
+          "end": "$",
+          "name": "meta.key-value.ini",
+          "patterns": [
+            {
+              "include": "#ignoreValue"
+            },
+            {
+              "begin": "\"\"\"",
+              "end": "\"\"\"",
+              "name": "string.quoted.triple.ini",
+              "patterns": [
+                {
+                  "include": "#blockInterpolations"
+                },
+                {
+                  "include": "#blockStrings"
+                },
+                {
+                  "match": "\\b(?:AIR|BUILDING|HOVER|LAND|NONE|OVER_CLIFF|OVER_CLIFF_WATER|WATER)\\b",
+                  "name": "constant.language.enum.fireTurretXAtGround_onlyOverPassableTileOf.ini"
+                },
+                {
+                  "include": "#valueContent"
+                }
+              ]
+            },
+            {
+              "match": "\\b(?:AIR|BUILDING|HOVER|LAND|NONE|OVER_CLIFF|OVER_CLIFF_WATER|WATER)\\b",
+              "name": "constant.language.enum.fireTurretXAtGround_onlyOverPassableTileOf.ini"
+            },
+            {
+              "include": "#valueContent"
+            }
+          ]
+        },
+        {
+          "begin": "^[ \\t]*(layer)[ \\t]*([:=])",
+          "beginCaptures": {
+            "1": {
+              "name": "variable.other.key.ini"
+            },
+            "2": {
+              "name": "punctuation.separator.keyvalue.ini"
+            }
+          },
+          "end": "$",
+          "name": "meta.key-value.ini",
+          "patterns": [
+            {
+              "include": "#ignoreValue"
+            },
+            {
+              "begin": "\"\"\"",
+              "end": "\"\"\"",
+              "name": "string.quoted.triple.ini",
+              "patterns": [
+                {
+                  "include": "#blockInterpolations"
+                },
+                {
+                  "include": "#blockStrings"
+                },
+                {
+                  "match": "\\b(?:afterBody|beforeBody|beforeUI|inactive|onTop|shadow)\\b",
+                  "name": "constant.language.enum.layer.ini"
+                },
+                {
+                  "include": "#valueContent"
+                }
+              ]
+            },
+            {
+              "match": "\\b(?:afterBody|beforeBody|beforeUI|inactive|onTop|shadow)\\b",
+              "name": "constant.language.enum.layer.ini"
+            },
+            {
+              "include": "#valueContent"
+            }
+          ]
+        },
+        {
+          "begin": "^[ \\t]*(movementType)[ \\t]*([:=])",
+          "beginCaptures": {
+            "1": {
+              "name": "variable.other.key.ini"
+            },
+            "2": {
+              "name": "punctuation.separator.keyvalue.ini"
+            }
+          },
+          "end": "$",
+          "name": "meta.key-value.ini",
+          "patterns": [
+            {
+              "include": "#ignoreValue"
+            },
+            {
+              "begin": "\"\"\"",
+              "end": "\"\"\"",
+              "name": "string.quoted.triple.ini",
+              "patterns": [
+                {
+                  "include": "#blockInterpolations"
+                },
+                {
+                  "include": "#blockStrings"
+                },
+                {
+                  "match": "\\b(?:AIR|BUILDING|HOVER|LAND|NONE|OVER_CLIFF|OVER_CLIFF_WATER|WATER)\\b",
+                  "name": "constant.language.enum.movementType.ini"
+                },
+                {
+                  "include": "#valueContent"
+                }
+              ]
+            },
+            {
+              "match": "\\b(?:AIR|BUILDING|HOVER|LAND|NONE|OVER_CLIFF|OVER_CLIFF_WATER|WATER)\\b",
+              "name": "constant.language.enum.movementType.ini"
+            },
+            {
+              "include": "#valueContent"
+            }
+          ]
+        },
+        {
+          "begin": "^[ \\t]*(onActions)[ \\t]*([:=])",
+          "beginCaptures": {
+            "1": {
+              "name": "variable.other.key.ini"
+            },
+            "2": {
+              "name": "punctuation.separator.keyvalue.ini"
+            }
+          },
+          "end": "$",
+          "name": "meta.key-value.ini",
+          "patterns": [
+            {
+              "include": "#ignoreValue"
+            },
+            {
+              "begin": "\"\"\"",
+              "end": "\"\"\"",
+              "name": "string.quoted.triple.ini",
+              "patterns": [
+                {
+                  "include": "#blockInterpolations"
+                },
+                {
+                  "include": "#blockStrings"
+                },
+                {
+                  "match": "\\b(?:attack|idle|move|queuedUnits|repair|underConstruction|underConstructionWithLinkedBuiltTime)\\b",
+                  "name": "constant.language.enum.onActions.ini"
+                },
+                {
+                  "include": "#valueContent"
+                }
+              ]
+            },
+            {
+              "match": "\\b(?:attack|idle|move|queuedUnits|repair|underConstruction|underConstructionWithLinkedBuiltTime)\\b",
+              "name": "constant.language.enum.onActions.ini"
+            },
+            {
+              "include": "#valueContent"
+            }
+          ]
+        },
+        {
+          "begin": "^[ \\t]*(onNewMapSpawn)[ \\t]*([:=])",
+          "beginCaptures": {
+            "1": {
+              "name": "variable.other.key.ini"
+            },
+            "2": {
+              "name": "punctuation.separator.keyvalue.ini"
+            }
+          },
+          "end": "$",
+          "name": "meta.key-value.ini",
+          "patterns": [
+            {
+              "include": "#ignoreValue"
+            },
+            {
+              "begin": "\"\"\"",
+              "end": "\"\"\"",
+              "name": "string.quoted.triple.ini",
+              "patterns": [
+                {
+                  "include": "#blockInterpolations"
+                },
+                {
+                  "include": "#blockStrings"
+                },
+                {
+                  "match": "\\b(?:emptyOrOccupiedResourcePools_asNeutral|emptyResourcePools_asNeutral|mapCenter_asNeutral|mapCenter_eachActiveTeam|spawnPoint_eachActiveTeam)\\b",
+                  "name": "constant.language.enum.onNewMapSpawn.ini"
+                },
+                {
+                  "include": "#valueContent"
+                }
+              ]
+            },
+            {
+              "match": "\\b(?:emptyOrOccupiedResourcePools_asNeutral|emptyResourcePools_asNeutral|mapCenter_asNeutral|mapCenter_eachActiveTeam|spawnPoint_eachActiveTeam)\\b",
+              "name": "constant.language.enum.onNewMapSpawn.ini"
+            },
+            {
+              "include": "#valueContent"
+            }
+          ]
+        },
+        {
+          "begin": "^[ \\t]*(onlyTeam)[ \\t]*([:=])",
+          "beginCaptures": {
+            "1": {
+              "name": "variable.other.key.ini"
+            },
+            "2": {
+              "name": "punctuation.separator.keyvalue.ini"
+            }
+          },
+          "end": "$",
+          "name": "meta.key-value.ini",
+          "patterns": [
+            {
+              "include": "#ignoreValue"
+            },
+            {
+              "begin": "\"\"\"",
+              "end": "\"\"\"",
+              "name": "string.quoted.triple.ini",
+              "patterns": [
+                {
+                  "include": "#blockInterpolations"
+                },
+                {
+                  "include": "#blockStrings"
+                },
+                {
+                  "match": "\\b(?:ally|allyNotOwn|any|enemy|neutral|notOwn|own)\\b",
+                  "name": "constant.language.enum.onlyTeam.ini"
+                },
+                {
+                  "include": "#valueContent"
+                }
+              ]
+            },
+            {
+              "match": "\\b(?:ally|allyNotOwn|any|enemy|neutral|notOwn|own)\\b",
+              "name": "constant.language.enum.onlyTeam.ini"
+            },
+            {
+              "include": "#valueContent"
+            }
+          ]
+        },
+        {
+          "begin": "^[ \\t]*(searchTeam)[ \\t]*([:=])",
+          "beginCaptures": {
+            "1": {
+              "name": "variable.other.key.ini"
+            },
+            "2": {
+              "name": "punctuation.separator.keyvalue.ini"
+            }
+          },
+          "end": "$",
+          "name": "meta.key-value.ini",
+          "patterns": [
+            {
+              "include": "#ignoreValue"
+            },
+            {
+              "begin": "\"\"\"",
+              "end": "\"\"\"",
+              "name": "string.quoted.triple.ini",
+              "patterns": [
+                {
+                  "include": "#blockInterpolations"
+                },
+                {
+                  "include": "#blockStrings"
+                },
+                {
+                  "match": "\\b(?:ally|allyNotOwn|any|enemy|neutral|notOwn|own)\\b",
+                  "name": "constant.language.enum.searchTeam.ini"
+                },
+                {
+                  "include": "#valueContent"
+                }
+              ]
+            },
+            {
+              "match": "\\b(?:ally|allyNotOwn|any|enemy|neutral|notOwn|own)\\b",
+              "name": "constant.language.enum.searchTeam.ini"
+            },
+            {
+              "include": "#valueContent"
+            }
+          ]
+        },
+        {
+          "begin": "^[ \\t]*(setUnitStats)[ \\t]*([:=])",
+          "beginCaptures": {
+            "1": {
+              "name": "variable.other.key.ini"
+            },
+            "2": {
+              "name": "punctuation.separator.keyvalue.ini"
+            }
+          },
+          "end": "$",
+          "name": "meta.key-value.ini",
+          "patterns": [
+            {
+              "include": "#ignoreValue"
+            },
+            {
+              "begin": "\"\"\"",
+              "end": "\"\"\"",
+              "name": "string.quoted.triple.ini",
+              "patterns": [
+                {
+                  "include": "#blockInterpolations"
+                },
+                {
+                  "include": "#blockStrings"
+                },
+                {
+                  "match": "\\b(?:armour|energy|fogOfWarSightRange|heightTarget|hp|mass|maxAttackRange|maxEnergy|maxHp|maxShield|maxTurnSpeed|moveSpeed|nanoFactorySpeed|selfRegenRate|shield|shieldRegen|shootDamageMultiplier|shootDelayMultiplier)\\b",
+                  "name": "constant.language.enum.setUnitStats.ini"
+                },
+                {
+                  "include": "#valueContent"
+                }
+              ]
+            },
+            {
+              "match": "\\b(?:armour|energy|fogOfWarSightRange|heightTarget|hp|mass|maxAttackRange|maxEnergy|maxHp|maxShield|maxTurnSpeed|moveSpeed|nanoFactorySpeed|selfRegenRate|shield|shieldRegen|shootDamageMultiplier|shootDelayMultiplier)\\b",
+              "name": "constant.language.enum.setUnitStats.ini"
+            },
+            {
+              "include": "#valueContent"
+            }
+          ]
+        },
+        {
+          "begin": "^[ \\t]*(takeResources_includeUnitsWithinRange_team)[ \\t]*([:=])",
+          "beginCaptures": {
+            "1": {
+              "name": "variable.other.key.ini"
+            },
+            "2": {
+              "name": "punctuation.separator.keyvalue.ini"
+            }
+          },
+          "end": "$",
+          "name": "meta.key-value.ini",
+          "patterns": [
+            {
+              "include": "#ignoreValue"
+            },
+            {
+              "begin": "\"\"\"",
+              "end": "\"\"\"",
+              "name": "string.quoted.triple.ini",
+              "patterns": [
+                {
+                  "include": "#blockInterpolations"
+                },
+                {
+                  "include": "#blockStrings"
+                },
+                {
+                  "match": "\\b(?:ally|allyNotOwn|any|enemy|neutral|notOwn|own)\\b",
+                  "name": "constant.language.enum.takeResources_includeUnitsWithinRange_team.ini"
+                },
+                {
+                  "include": "#valueContent"
+                }
+              ]
+            },
+            {
+              "match": "\\b(?:ally|allyNotOwn|any|enemy|neutral|notOwn|own)\\b",
+              "name": "constant.language.enum.takeResources_includeUnitsWithinRange_team.ini"
+            },
+            {
+              "include": "#valueContent"
+            }
+          ]
+        },
+        {
+          "begin": "^[ \\t]*(teamColoringMode)[ \\t]*([:=])",
+          "beginCaptures": {
+            "1": {
+              "name": "variable.other.key.ini"
+            },
+            "2": {
+              "name": "punctuation.separator.keyvalue.ini"
+            }
+          },
+          "end": "$",
+          "name": "meta.key-value.ini",
+          "patterns": [
+            {
+              "include": "#ignoreValue"
+            },
+            {
+              "begin": "\"\"\"",
+              "end": "\"\"\"",
+              "name": "string.quoted.triple.ini",
+              "patterns": [
+                {
+                  "include": "#blockInterpolations"
+                },
+                {
+                  "include": "#blockStrings"
+                },
+                {
+                  "match": "\\b(?:disabled|hueAdd|hueShift|pureGreen)\\b",
+                  "name": "constant.language.enum.teamColoringMode.ini"
+                },
+                {
+                  "include": "#valueContent"
+                }
+              ]
+            },
+            {
+              "match": "\\b(?:disabled|hueAdd|hueShift|pureGreen)\\b",
+              "name": "constant.language.enum.teamColoringMode.ini"
+            },
+            {
+              "include": "#valueContent"
+            }
+          ]
+        },
+        {
+          "begin": "^[ \\t]*(transportUnitsRequireMovementType)[ \\t]*([:=])",
+          "beginCaptures": {
+            "1": {
+              "name": "variable.other.key.ini"
+            },
+            "2": {
+              "name": "punctuation.separator.keyvalue.ini"
+            }
+          },
+          "end": "$",
+          "name": "meta.key-value.ini",
+          "patterns": [
+            {
+              "include": "#ignoreValue"
+            },
+            {
+              "begin": "\"\"\"",
+              "end": "\"\"\"",
+              "name": "string.quoted.triple.ini",
+              "patterns": [
+                {
+                  "include": "#blockInterpolations"
+                },
+                {
+                  "include": "#blockStrings"
+                },
+                {
+                  "match": "\\b(?:AIR|BUILDING|HOVER|LAND|NONE|OVER_CLIFF|OVER_CLIFF_WATER|WATER)\\b",
+                  "name": "constant.language.enum.transportUnitsRequireMovementType.ini"
+                },
+                {
+                  "include": "#valueContent"
+                }
+              ]
+            },
+            {
+              "match": "\\b(?:AIR|BUILDING|HOVER|LAND|NONE|OVER_CLIFF|OVER_CLIFF_WATER|WATER)\\b",
+              "name": "constant.language.enum.transportUnitsRequireMovementType.ini"
+            },
+            {
+              "include": "#valueContent"
+            }
+          ]
+        },
+        {
+          "begin": "^[ \\t]*(whenBuilding_temporarilyConvertTo_keepFields)[ \\t]*([:=])",
+          "beginCaptures": {
+            "1": {
+              "name": "variable.other.key.ini"
+            },
+            "2": {
+              "name": "punctuation.separator.keyvalue.ini"
+            }
+          },
+          "end": "$",
+          "name": "meta.key-value.ini",
+          "patterns": [
+            {
+              "include": "#ignoreValue"
+            },
+            {
+              "begin": "\"\"\"",
+              "end": "\"\"\"",
+              "name": "string.quoted.triple.ini",
+              "patterns": [
+                {
+                  "include": "#blockInterpolations"
+                },
+                {
+                  "include": "#blockStrings"
+                },
+                {
+                  "match": "\\b(?:armour|energy|fogOfWarSightRange|heightTarget|hp|mass|maxAttackRange|maxEnergy|maxHp|maxShield|maxTurnSpeed|moveSpeed|nanoFactorySpeed|selfRegenRate|shield|shieldRegen|shootDamageMultiplier|shootDelayMultiplier)\\b",
+                  "name": "constant.language.enum.whenBuilding_temporarilyConvertTo_keepFields.ini"
+                },
+                {
+                  "include": "#valueContent"
+                }
+              ]
+            },
+            {
+              "match": "\\b(?:armour|energy|fogOfWarSightRange|heightTarget|hp|mass|maxAttackRange|maxEnergy|maxHp|maxShield|maxTurnSpeed|moveSpeed|nanoFactorySpeed|selfRegenRate|shield|shieldRegen|shootDamageMultiplier|shootDelayMultiplier)\\b",
+              "name": "constant.language.enum.whenBuilding_temporarilyConvertTo_keepFields.ini"
+            },
+            {
+              "include": "#valueContent"
+            }
+          ]
+        },
+        {
+          "begin": "^[ \\t]*(addResources|addResourcesScaledByAIHandicaps|addResourcesWithLogic|borrowResourcesWhileAlive|borrowResourcesWhileBuilt|generation_resources|price|resourceUsage|setResourcesWithLogic|streamingCost|takeResources|takeResources_excludeUnitsWithTheseResources)[ \\t]*([:=])",
+          "beginCaptures": {
+            "1": {
+              "name": "variable.other.key.ini"
+            },
+            "2": {
+              "name": "punctuation.separator.keyvalue.ini"
+            }
+          },
+          "end": "$",
+          "name": "meta.key-value.ini",
+          "patterns": [
+            {
+              "include": "#ignoreValue"
+            },
+            {
+              "begin": "\"\"\"",
+              "end": "\"\"\"",
+              "name": "string.quoted.triple.ini",
+              "patterns": [
+                {
+                  "include": "#blockInterpolations"
+                },
+                {
+                  "include": "#blockStrings"
+                },
+                {
+                  "match": "\\b(?:ammo|credits|energy|hasFlag|hasMissingFlag|hp|setFlag|shield|unsetFlag)(?=\\s*[-+:=])",
+                  "name": "constant.language.enum.Prices_Resources.ini"
+                },
+                {
+                  "include": "#valueContent"
+                }
+              ]
+            },
+            {
+              "match": "\\b(?:ammo|credits|energy|hasFlag|hasMissingFlag|hp|setFlag|shield|unsetFlag)(?=\\s*[-+:=])",
+              "name": "constant.language.enum.Prices_Resources.ini"
+            },
+            {
+              "include": "#valueContent"
+            }
+          ]
+        },
+        {
+          "begin": "^[ \\t]*(spawnUnits|unitsSpawnedOnDeath|spawnUnit)[ \\t]*([:=])",
+          "beginCaptures": {
+            "1": {
+              "name": "variable.other.key.ini"
+            },
+            "2": {
+              "name": "punctuation.separator.keyvalue.ini"
+            }
+          },
+          "end": "$",
+          "name": "meta.key-value.ini",
+          "patterns": [
+            {
+              "include": "#ignoreValue"
+            },
+            {
+              "begin": "\"\"\"",
+              "end": "\"\"\"",
+              "name": "string.quoted.triple.ini",
+              "patterns": [
+                {
+                  "include": "#blockInterpolations"
+                },
+                {
+                  "include": "#blockStrings"
+                },
+                {
+                  "match": "\\b(?:addResources|alwayStartDirAtZero|copyWaypointsFrom|gridAlign|maxSpawnLimit|neutralTeam|offsetDir|offsetHeight|offsetRandomDir|offsetRandomX|offsetRandomY|offsetX|offsetY|setToTeamOfLastAttacker|skipIfOverlapping|spawnChance|spawnSource|techLevel|transportedUnitsToTransfer)(?=\\s*=)",
+                  "name": "variable.parameter.spawn.ini"
+                },
+                {
+                  "include": "#valueContent"
+                }
+              ]
+            },
+            {
+              "match": "\\b(?:addResources|alwayStartDirAtZero|copyWaypointsFrom|gridAlign|maxSpawnLimit|neutralTeam|offsetDir|offsetHeight|offsetRandomDir|offsetRandomX|offsetRandomY|offsetX|offsetY|setToTeamOfLastAttacker|skipIfOverlapping|spawnChance|spawnSource|techLevel|transportedUnitsToTransfer)(?=\\s*=)",
+              "name": "variable.parameter.spawn.ini"
+            },
+            {
+              "include": "#valueContent"
+            }
+          ]
+        },
+        {
+          "begin": "^[ \\t]*(spawnProjectiles(?:OnEndOfLife|OnExplode|OnCreate)?)[ \\t]*([:=])",
+          "beginCaptures": {
+            "1": {
+              "name": "variable.other.key.ini"
+            },
+            "2": {
+              "name": "punctuation.separator.keyvalue.ini"
+            }
+          },
+          "end": "$",
+          "name": "meta.key-value.ini",
+          "patterns": [
+            {
+              "include": "#ignoreValue"
+            },
+            {
+              "begin": "\"\"\"",
+              "end": "\"\"\"",
+              "name": "string.quoted.triple.ini",
+              "patterns": [
+                {
+                  "include": "#blockInterpolations"
+                },
+                {
+                  "include": "#blockStrings"
+                },
+                {
+                  "match": "\\b(?:maxSpawnLimit|offsetDir|offsetHeight|offsetRandomDir|offsetRandomX|offsetRandomXY|offsetRandomY|offsetX|offsetY|recursionLimit|spawnChance|xOffsetRelative|yOffsetRelative)(?=\\s*=)",
+                  "name": "variable.parameter.spawn.ini"
+                },
+                {
+                  "include": "#valueContent"
+                }
+              ]
+            },
+            {
+              "match": "\\b(?:maxSpawnLimit|offsetDir|offsetHeight|offsetRandomDir|offsetRandomX|offsetRandomXY|offsetRandomY|offsetX|offsetY|recursionLimit|spawnChance|xOffsetRelative|yOffsetRelative)(?=\\s*=)",
+              "name": "variable.parameter.spawn.ini"
+            },
+            {
+              "include": "#valueContent"
+            }
+          ]
+        },
+        {
+          "begin": "^[ \\t]*([\\w.-]+)[ \\t]*([:=])",
+          "beginCaptures": {
+            "1": {
+              "name": "variable.other.key.ini"
+            },
+            "2": {
+              "name": "punctuation.separator.keyvalue.ini"
+            }
+          },
+          "end": "$",
+          "name": "meta.key-value.ini",
+          "patterns": [
+            {
+              "include": "#ignoreValue"
+            },
+            {
+              "begin": "\"\"\"",
+              "end": "\"\"\"",
+              "name": "string.quoted.triple.ini",
+              "patterns": [
+                {
+                  "include": "#blockInterpolations"
+                },
+                {
+                  "include": "#blockStrings"
+                },
+                {
+                  "include": "#valueContent"
+                }
+              ]
+            },
+            {
+              "include": "#valueContent"
+            }
+          ]
+        }
+      ]
+    },
+    "ignoreValue": {
+      "match": "\\G[ \\t]*(IGNORE)[ \\t]*$",
+      "captures": {
+        "1": {
+          "name": "constant.language.ignore.ini"
+        }
+      }
+    },
+    "valueTypes": {
+      "patterns": [
+        {
+          "begin": "\"\"\"",
+          "end": "\"\"\"",
+          "name": "string.quoted.triple.ini",
+          "patterns": [
+            {
+              "include": "#blockInterpolations"
+            },
+            {
+              "include": "#blockStrings"
+            },
+            {
+              "include": "#valueContent"
+            }
+          ]
+        },
+        {
+          "include": "#valueContent"
+        }
+      ]
+    },
+    "valueContent": {
+      "patterns": [
+        {
+          "include": "#interpolations"
         },
         {
           "include": "#filePath"
         },
         {
-          "include": "#customVariable"
-        }
-      ]
-    },
-    "multilineComment": {
-      "begin": "^\\s*\"\"\"",
-      "end": "\"\"\"",
-      "name": "comment.block.ini",
-      "contentName": "comment.block.ini"
-    },
-    "commentSection": {
-      "begin": "^\\s*\\[comment_[^\\]]*\\]",
-      "end": "(?=^\\s*\\[[^\\]]*\\])",
-      "name": "comment.block.section.ini",
-      "contentName": "comment.block.content.ini",
-      "patterns": [
-        {
-          "match": ".*",
-          "name": "comment.block.ini"
-        }
-      ]
-    },
-    "comment": {
-      "match": "#.*$",
-      "name": "comment.line.number-sign.ini"
-    },
-    "section": {
-      "patterns": [
-        {
-          "match": "^\\s*\\[(core)\\]",
-          "name": "entity.name.section.core.ini",
-          "captures": {
-            "1": {
-              "name": "keyword.control.section.core.ini"
-            }
-          }
-        },
-        {
-          "match": "^\\s*\\[(graphics)\\]",
-          "name": "entity.name.section.standard.ini",
-          "captures": {
-            "1": {
-              "name": "keyword.control.section.standard.ini"
-            }
-          }
-        },
-        {
-          "match": "^\\s*\\[(attack)\\]",
-          "name": "entity.name.section.standard.ini",
-          "captures": {
-            "1": {
-              "name": "keyword.control.section.standard.ini"
-            }
-          }
-        },
-        {
-          "match": "^\\s*\\[(movement)\\]",
-          "name": "entity.name.section.standard.ini",
-          "captures": {
-            "1": {
-              "name": "keyword.control.section.standard.ini"
-            }
-          }
-        },
-        {
-          "match": "^\\s*\\[(ai)\\]",
-          "name": "entity.name.section.standard.ini",
-          "captures": {
-            "1": {
-              "name": "keyword.control.section.standard.ini"
-            }
-          }
-        },
-        {
-          "match": "^\\s*\\[(Prices/Resources)\\]",
-          "name": "entity.name.section.prices.ini",
-          "captures": {
-            "1": {
-              "name": "keyword.control.section.prices.ini"
-            }
-          }
-        },
-        {
-          "match": "^\\s*\\[(action)_([^\\]]+)\\]",
-          "name": "entity.name.section.action.ini",
-          "captures": {
-            "1": {
-              "name": "keyword.control.section.action.ini"
-            },
-            "2": {
-              "name": "variable.parameter.section.action.ini"
-            }
-          }
-        },
-        {
-          "match": "^\\s*\\[(hiddenAction)_([^\\]]+)\\]",
-          "name": "entity.name.section.hiddenAction.ini",
-          "captures": {
-            "1": {
-              "name": "keyword.control.section.hiddenAction.ini"
-            },
-            "2": {
-              "name": "variable.parameter.section.hiddenAction.ini"
-            }
-          }
-        },
-        {
-          "match": "^\\s*\\[(turret)_([^\\]]+)\\]",
-          "name": "entity.name.section.turret.ini",
-          "captures": {
-            "1": {
-              "name": "keyword.control.section.turret.ini"
-            },
-            "2": {
-              "name": "variable.parameter.section.turret.ini"
-            }
-          }
-        },
-        {
-          "match": "^\\s*\\[(projectile)_([^\\]]+)\\]",
-          "name": "entity.name.section.projectile.ini",
-          "captures": {
-            "1": {
-              "name": "keyword.control.section.projectile.ini"
-            },
-            "2": {
-              "name": "variable.parameter.section.projectile.ini"
-            }
-          }
-        },
-        {
-          "match": "^\\s*\\[(attachment)_([^\\]]+)\\]",
-          "name": "entity.name.section.attachment.ini",
-          "captures": {
-            "1": {
-              "name": "keyword.control.section.attachment.ini"
-            },
-            "2": {
-              "name": "variable.parameter.section.attachment.ini"
-            }
-          }
-        },
-        {
-          "match": "^\\s*\\[(effect)_([^\\]]+)\\]",
-          "name": "entity.name.section.effect.ini",
-          "captures": {
-            "1": {
-              "name": "keyword.control.section.effect.ini"
-            },
-            "2": {
-              "name": "variable.parameter.section.effect.ini"
-            }
-          }
-        },
-        {
-          "match": "^\\s*\\[(animation)_([^\\]]+)\\]",
-          "name": "entity.name.section.animation.ini",
-          "captures": {
-            "1": {
-              "name": "keyword.control.section.animation.ini"
-            },
-            "2": {
-              "name": "variable.parameter.section.animation.ini"
-            }
-          }
-        },
-        {
-          "match": "^\\s*\\[(leg)_([^\\]]+)\\]",
-          "name": "entity.name.section.leg.ini",
-          "captures": {
-            "1": {
-              "name": "keyword.control.section.leg.ini"
-            },
-            "2": {
-              "name": "variable.parameter.section.leg.ini"
-            }
-          }
-        },
-        {
-          "match": "^\\s*\\[(arm)_([^\\]]+)\\]",
-          "name": "entity.name.section.arm.ini",
-          "captures": {
-            "1": {
-              "name": "keyword.control.section.arm.ini"
-            },
-            "2": {
-              "name": "variable.parameter.section.arm.ini"
-            }
-          }
-        },
-        {
-          "match": "^\\s*\\[(resource)_([^\\]]+)\\]",
-          "name": "entity.name.section.resource.ini",
-          "captures": {
-            "1": {
-              "name": "keyword.control.section.resource.ini"
-            },
-            "2": {
-              "name": "variable.parameter.section.resource.ini"
-            }
-          }
-        },
-        {
-          "match": "^\\s*\\[(global_resource)_([^\\]]+)\\]",
-          "name": "entity.name.section.global_resource.ini",
-          "captures": {
-            "1": {
-              "name": "keyword.control.section.global_resource.ini"
-            },
-            "2": {
-              "name": "variable.parameter.section.global_resource.ini"
-            }
-          }
-        },
-        {
-          "match": "^\\s*\\[(decal)_([^\\]]+)\\]",
-          "name": "entity.name.section.decal.ini",
-          "captures": {
-            "1": {
-              "name": "keyword.control.section.decal.ini"
-            },
-            "2": {
-              "name": "variable.parameter.section.decal.ini"
-            }
-          }
-        },
-        {
-          "match": "^\\s*\\[(canBuild)_([^\\]]+)\\]",
-          "name": "entity.name.section.canBuild.ini",
-          "captures": {
-            "1": {
-              "name": "keyword.control.section.canBuild.ini"
-            },
-            "2": {
-              "name": "variable.parameter.section.canBuild.ini"
-            }
-          }
-        },
-        {
-          "match": "^\\s*\\[(placementRule)_([^\\]]+)\\]",
-          "name": "entity.name.section.placementRule.ini",
-          "captures": {
-            "1": {
-              "name": "keyword.control.section.placementRule.ini"
-            },
-            "2": {
-              "name": "variable.parameter.section.placementRule.ini"
-            }
-          }
-        },
-        {
-          "match": "^\\s*\\[(template)_([^\\]]+)\\]",
-          "name": "entity.name.section.template.ini",
-          "captures": {
-            "1": {
-              "name": "keyword.control.section.template.ini"
-            },
-            "2": {
-              "name": "variable.parameter.section.template.ini"
-            }
-          }
-        },
-        {
-          "match": "^\\s*\\[spawnUnits:([^\\]]+)\\]",
-          "name": "entity.name.section.spawnUnits.ini",
-          "captures": {
-            "1": {
-              "name": "variable.parameter.section.spawnUnits.ini"
-            }
-          }
-        },
-        {
-          "match": "^\\s*\\[spawnProjectiles:([^\\]]+)\\]",
-          "name": "entity.name.section.spawnProjectiles.ini",
-          "captures": {
-            "1": {
-              "name": "variable.parameter.section.spawnProjectiles.ini"
-            }
-          }
-        },
-        {
-          "match": "^\\s*\\[([^\\]]+)\\]",
-          "name": "entity.name.section.generic.ini",
-          "captures": {
-            "1": {
-              "name": "variable.other.section.generic.ini"
-            }
-          }
-        }
-      ]
-    },
-    "templateKey": {
-      "patterns": [
-        {
-          "match": "^\\s*(@(?:copyFromSection|copyFrom_skipThisSection)):\\s*(.*)$",
-          "captures": {
-            "1": {
-              "name": "keyword.control.template.ini"
-            },
-            "2": {
-              "name": "variable.parameter.template.ini"
-            }
-          }
-        },
-        {
-          "match": "^\\s*(@(?:define|global))\\b",
-          "name": "keyword.control.template.ini"
-        },
-        {
-          "match": "(?<!\\w+:\\s*)(@\\w+)",
-          "name": "keyword.control.template.ini"
-        }
-      ]
-    },
-    "memoryDefinition": {
-      "match": "^\\s*@memory\\s+(\\w+)\\s*:\\s*(unit|float|boolean|bool|number|string)(\\[\\])?",
-      "captures": {
-        "1": {
-          "name": "variable.other.memory.name.ini"
-        },
-        "2": {
-          "name": "storage.type.memory.type.ini"
-        },
-        "3": {
-          "name": "storage.modifier.memory.array.ini"
-        }
-      }
-    },
-    "keyvalue": {
-      "begin": "^\\s*([A-Za-z0-9_\\.\\-]+)\\s*(:)",
-      "beginCaptures": {
-        "1": {
-          "name": "variable.other.key.ini"
-        },
-        "2": {
-          "name": "punctuation.separator.keyvalue.ini"
-        }
-      },
-      "end": "$",
-      "name": "meta.key-value.ini",
-      "patterns": [
-        {
-          "include": "#valueTypes"
-        },
-        {
-          "include": "#comment"
-        }
-      ]
-    },
-    "valueTypes": {
-      "patterns": [
-        {
-          "include": "#multistring"
-        },
-        {
-          "match": "\\b(true|false|0|1)\\b",
-          "name": "constant.language.boolean.ini"
-        },
-        {
-          "match": "\\b(?:-)?(?:NaN|Infinity|\\d*\\.\\d+|\\d+)\\b",
-          "name": "constant.numeric.ini"
-        },
-        {
-          "match": "\\b(?:-)?(?:NaN|Infinity|\\d*\\.\\d+|\\d+)(?:s|ms)?\\b",
-          "name": "constant.numeric.time.ini"
-        },
-        {
-          "include": "#logicExpression"
-        },
-        {
-          "match": "#[0-9a-fA-F]{6}\\b",
+          "match": "#(?:[a-fA-F0-9]{8}|[a-fA-F0-9]{6}|[a-fA-F0-9]{4}|[a-fA-F0-9]{3})\\b",
           "name": "constant.other.color.hex.ini"
         },
         {
-          "match": "\\b(own|neutral|allyNotOwn|ally|enemy|any|notOwn)\\b",
-          "name": "constant.language.enum.onlyTeam.ini"
-        },
+          "include": "#logicExpression"
+        }
+      ]
+    },
+    "filePath": {
+      "match": "(?<![\\w.])(?:ROOT:|CORE:|SHARED:)?(?:\\.{1,2}/|/)?[\\w./-]+\\.(?i:ini|txt|template|png|jpg|jpeg|ogg|wav|mp3)\\b",
+      "name": "string.other.filepath.ini"
+    },
+    "interpolations": {
+      "patterns": [
         {
-          "match": "\\b(NONE|BUILDING|LAND|HOVER|AIR|OVER_CLIFF|OVER_WATER_CLIFF)\\b",
-          "name": "constant.language.enum.fireTurretXAtGround_onlyOverPassableTileOf.ini"
-        },
-        {
-          "match": "\\b(own|neutral|allyNotOwn|ally|enemy|any|notOwn)\\b",
-          "name": "constant.language.enum.searchTeam.ini"
-        },
-        {
-          "match": "\\b(everyFrame|every4Frames|every8Frames)\\b",
-          "name": "constant.language.enum.autoTriggerCheckRate.ini"
-        },
-        {
-          "match": "\\b(inactive|shadow|afterBody|beforeBody|onTop|beforeUI)\\b",
-          "name": "constant.language.enum.layer.ini"
-        },
-        {
-          "match": "\\b(wreaks|underwater|bottom|ground|ground2|experimentals|air|top)\\b",
-          "name": "constant.language.enum.drawLayer.ini"
-        },
-        {
-          "match": "\\b(true|false)\\b",
-          "name": "constant.language.enum.bool.ini"
-        },
-        {
-          "match": "\\b(maxHp|hp|maxShield|shield|shieldRegen|maxEnergy|energy|armour|mass|shootDelayMultiplier|shootDamageMultiplier|moveSpeed|maxTurnSpeed|maxAttackRange|selfRegenRate|heightTarget|nanoFactorySpeed|fogOfWarSightRange)\\b",
-          "name": "constant.language.enum.whenBuilding_temporarilyConvertTo_keepFields.ini"
-        },
-        {
-          "match": "\\b(move|attack|idle|underConstruction|underConstructionWithLinkedBuiltTime|queuedUnits|repair)\\b",
-          "name": "constant.language.enum.onActions.ini"
-        },
-        {
-          "match": "\\b(normal|bomber)\\b",
-          "name": "constant.language.enum.attackMovement.ini"
-        },
-        {
-          "match": "\\b(own|neutral|allyNotOwn|ally|enemy|any|notOwn)\\b",
-          "name": "constant.language.enum.takeResources_includeUnitsWithinRange_team.ini"
-        },
-        {
-          "match": "\\b(own|neutral|allyNotOwn|ally|enemy|any|notOwn)\\b",
-          "name": "constant.language.enum.addWaypoint_target_nearestUnit_team.ini"
-        },
-        {
-          "match": "\\b(spawnChance|maxSpawnLimit|recursionLimit|offsetX|offsetY|xOffsetRelative|yOffsetRelative|offsetRandomX|offsetRandomY|offsetRandomXY|offsetHeight|offsetDir|offsetRandomDir)\\b",
-          "name": "constant.language.enum.spawnProjectiles.ini"
-        },
-        {
-          "match": "\\b(neutralTeam|setToTeamOfLastAttacker|spawnChance|spawnSource|maxSpawnLimit|gridAlign|skipIfOverlapping|offsetX|offsetY|offsetDir|offsetHeight|offsetRandomX|offsetRandomY|offsetRandomDir|addResources|transportedUnitsToTransfer|copyWaypointsFrom|alwayStartDirAtZero|damagingBorder|zoneMarker|techLevel)\\b",
-          "name": "constant.language.enum.spawnUnits.ini"
-        },
-        {
-          "match": "\\b(maxHp|hp|maxShield|shield|shieldRegen|maxEnergy|energy|armour|mass|shootDelayMultiplier|shootDamageMultiplier|moveSpeed|maxTurnSpeed|maxAttackRange|selfRegenRate|heightTarget|nanoFactorySpeed|fogOfWarSightRange)\\b",
-          "name": "constant.language.enum.convertTo_keepCurrentFields.ini"
-        },
-        {
-          "match": "\\b(move|attackMove|guard|loadInto|loadUp|attack|reclaim|repair|touchTarget|build|follow|setPassiveTarget)\\b",
-          "name": "constant.language.enum.addWaypoint_type.ini"
-        },
-        {
-          "match": "\\b(credits|energy|hp|shield|ammo|setFlag|unsetFlag|hasFlag|hasMissingFlag|X)\\b",
-          "name": "constant.language.enum.Prices_Resources.ini"
-        },
-        {
-          "match": "\\b(true|false|if|and|or|not|<|>|<=|>=|==|!=|\\+|-|/|\\*|%|self\\.isUnderwater\\(\\)|self\\.isAtGroundHeight\\(\\)|self\\.isFlying\\(\\)|self\\.isMoving\\(\\)|self\\.isReversing\\(\\)|self\\.isAtTopSpeed\\(\\)|self\\.isInWater\\(\\)|self\\.isOverwater\\(\\)|self\\.isOverLiquid\\(\\)|self\\.isOverClift\\(\\)|self\\.isOverPassableTile\\(\\)|self\\.isOverOpenLand\\(\\)|self\\.hasResources\\(\\)|self\\.resource\\(\\)|self\\.resource\\.RESOURCE_TYPE|self\\.isResourceLargerThan|self\\.hp\\(\\)|self\\.maxHp\\(\\)|self\\.height\\(\\)|self\\.ammo\\(\\)|self\\.isAmmoEmpty\\(\\)|self\\.ammoIncludingQueued\\(\\)|self\\.energy\\(\\)|self\\.energyIncludingQueued\\(\\)|self\\.isEnergyFull\\(\\)|self\\.isEnergyEmpty\\(\\)|self\\.maxEnergy\\(\\)|self\\.isEnergyRecharging\\(\\)|self\\.shield\\(\\)|self\\.maxShield\\(\\)|self\\.kills\\(\\)|self\\.queueSize\\(\\)|self\\.id\\(\\)|self\\.teamId\\(\\)|self\\.teamName\\(\\)|self\\.playerName\\(\\)|self\\.x\\(\\)|self\\.y\\(\\)|self\\.z\\(\\)|self\\.dir\\(\\)|self\\.priceCredits\\(\\)|self\\.builtAmount\\(\\)|self\\.completed\\(\\)|self\\.speed\\(\\)|self\\.maxMoveSpeed\\(\\)|self\\.hasFlag\\(\\)|self\\.tags\\(\\)|self\\.globalTeamTags\\(\\)|self\\.transportingCount\\(\\)|self\\.numberOfAttachedUnits\\(\\)|self\\.isAttacking\\(\\)|self\\.hasActiveWaypoint\\(\\)|self\\.numberOfQueuedWaypoints\\(\\)|self\\.transportingUnitWithTags\\(\\)|self\\.hasParent\\(\\)|self\\.hasTakenDamage\\(\\)|self\\.timeAlive\\(\\)|self\\.lastConverted\\(\\)|self\\.customTimer\\(\\)|self\\.isOnNeutralTeam\\(\\)|self\\.numberOfUnitsInTeam\\(\\)|self\\.numberOfUnitsInAllyTeam\\(\\)|self\\.numberOfUnitsInAllyNotOwnTeam\\(\\)|self\\.numberOfUnitsInEnemyTeam\\(\\)|numberOfUnitsInNeutralTeam\\(\\)|numberOfUnitsInAggressiveTeam\\(\\)|numberOfUnitsInAllTeams\\(\\)|self\\.hasUnitInTeam\\(\\)|self\\.noUnitInTeam\\(\\)|self\\.isControlledByAI\\(\\)|self\\.readUnitMemory\\(\\)|thisActionTarget|thisActionIndex|eventSource|attachment|transporting|attacking|lastDamagedBy|parent|activeWaypointTarget|customTarget1|customTarget2|nearestUnit|globalSearchForFirstUnit|nullUnit|getAsMarker|getOffsetAbsolute|getOffsetRelative|eventSource|readUnitMemory|memory\\.NAME|memory\\.NAME\\.size|memory\\.NAME\\.contains\\(query\\)|distance\\(x1, y1, x2, y2\\)|distanceSquared\\(x1, y1, x2, y2\\)|distanceBetween\\(unit1, unit2\\)|distanceBetweenSquared\\(unit1, unit2\\)|game\\.nukesEnabled\\(\\)|int\\(x\\)|select\\(bool, textA, textB\\)|debug\\(logicBoolean\\)|str\\(x\\)|substring\\(text,start,end\\)|length\\(string\\)|squareRoot\\(num\\)|min\\(num1, num2\\)|max\\(num1, num2\\)|createMarker\\(x, y, \\[height\\], \\[teamId\\], \\[dir\\]\\)|eventData\\(name, type, \\[default\\]\\)|sin\\(angle\\)|cos\\(angle\\)|rnd\\(min, max\\)|lowercase\\(string\\)|uppercase\\(string\\)|direction\\(x1, y1, x2, y2\\)|directionBetween\\(unit1, unit2\\)|self\\.isInMap\\(\\)|game\\.mapWidth\\(\\)|game\\.mapHeight\\(\\)|self\\.teamDefeatedTech\\(\\)|self\\.teamWipedOut\\(\\)|self\\.teamVictory\\(\\))\\b",
-          "name": "constant.language.enum.logicboolean.ini"
-        },
-        {
-          "match": "\\b(created|completeAndActive|destroyed|killedAnyUnit|queuedUnitFinished|queueItemAdded\\(withActionTag=\"#\"\\)|queueItemCancelled\\(withActionTag=\"#\"\\)|teleported|touchTargetSuccess|newWaypointGivenByPlayer|teamChanged|transportingNewUnit|transportUnloadedOrRemovedUnit|tookDamage\\(withTag=\"#\"\\)|newMessage\\(withTag=\"#\"\\)|enteredTransport|leftTransport|attachmentRemoved)\\b",
-          "name": "constant.language.enum.autoTriggerOnEvent.ini"
-        },
-        {
-          "match": "\\b(maxHp|hp|maxShield|shield|shieldRegen|maxEnergy|energy|armour|mass|shootDelayMultiplier|shootDamageMultiplier|moveSpeed|maxTurnSpeed|maxAttackRange|selfRegenRate|heightTarget|nanoFactorySpeed|fogOfWarSightRange)\\b",
-          "name": "constant.language.enum.setUnitStats.ini"
-        },
-        {
-          "match": "\\b(NONE|BUILDING|LAND|HOVER|AIR|OVER_CLIFF|OVER_WATER_CLIFF)\\b",
-          "name": "constant.language.enum.transportUnitsRequireMovementType.ini"
-        },
-        {
-          "match": "\\b(none|rally|upgrade|queueUnit|building|action|infoOnly|nfoOnlyNoBox|infoOnlyStockpile)\\b",
-          "name": "constant.language.enum.displayType.ini"
-        },
-        {
-          "match": "\\b(NONE|LAND|AIR|WATER|HOVER|BUILDING|OVER_CLIFF|OVER_CLIFF_WATER)\\b",
-          "name": "constant.language.enum.movementType.ini"
-        },
-        {
-          "match": "\\b(none|comma|space)\\b",
-          "name": "constant.language.enum.displayDigitGrouping.ini"
-        },
-        {
-          "match": "\\b(emptyResourcePools_asNeutral|emptyOrOccupiedResourcePools_asNeutral|mapCenter_asNeutral|mapCenter_eachActiveTeam|spawnPoint_eachActiveTeam)\\b",
-          "name": "constant.language.enum.onNewMapSpawn.ini"
-        },
-        {
-          "match": "\\b(normal|displacement)\\b",
-          "name": "constant.language.enum.drawType.ini"
-        },
-        {
-          "match": "\\b(pureGreen|hueAdd|hueShift|disabled)\\b",
-          "name": "constant.language.enum.teamColoringMode.ini"
-        },
-        {
-          "match": "\\b(ROOT:)?[^\\s,]+\\.(ini|txt|template|png|jpg|jpeg|ogg|wav|mp3)\\b",
-          "name": "string.other.filepath.ini"
-        },
-        {
-          "match": "\\$\\{[^}]+\\}",
-          "name": "variable.other.placeholder.ini"
-        },
-        {
-          "begin": "\"",
-          "end": "\"",
-          "name": "string.quoted.double.ini",
+          "begin": "\\$\\{",
+          "end": "$|\\}",
+          "name": "variable.other.placeholder.ini",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.section.interpolation.begin.ini"
+            }
+          },
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.section.interpolation.end.ini"
+            }
+          },
           "patterns": [
+            {
+              "match": "\\b(?:sqrt|int|sin|cos)(?=\\s*\\()",
+              "name": "support.function.math.logic.ini"
+            },
+            {
+              "include": "#numeric"
+            },
+            {
+              "match": "[-+/*^]",
+              "name": "keyword.operator.arithmetic.logic.ini"
+            },
+            {
+              "match": "\\b[[:alpha:]_]\\w*(?:\\.\\w+)?",
+              "name": "variable.other.template.ini"
+            }
+          ]
+        },
+        {
+          "begin": "%\\{",
+          "end": "$|\\}",
+          "name": "meta.interpolation.runtime.ini",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.section.interpolation.begin.ini"
+            }
+          },
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.section.interpolation.end.ini"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#interpolations"
+            },
+            {
+              "include": "#strings"
+            },
+            {
+              "include": "#interpolationMath"
+            },
             {
               "include": "#logicExpression"
             }
@@ -541,63 +2059,201 @@
         }
       ]
     },
-    "logicExpression": {
+    "blockInterpolations": {
       "patterns": [
         {
-          "match": "\\b(self|memory\\.\\w+|resource\\.\\w+|null|index|thisActionTarget|eventSource|activeWaypointTarget|customTarget[12])\\b",
-          "name": "variable.language.logic.ini"
+          "begin": "\\$\\{",
+          "end": "(?=\"\"\")|\\}",
+          "name": "variable.other.placeholder.ini",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.section.interpolation.begin.ini"
+            }
+          },
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.section.interpolation.end.ini"
+            }
+          },
+          "patterns": [
+            {
+              "match": "\\b(?:sqrt|int|sin|cos)(?=\\s*\\()",
+              "name": "support.function.math.logic.ini"
+            },
+            {
+              "include": "#numeric"
+            },
+            {
+              "match": "[-+/*^]",
+              "name": "keyword.operator.arithmetic.logic.ini"
+            },
+            {
+              "match": "\\b[[:alpha:]_]\\w*(?:\\.\\w+)?",
+              "name": "variable.other.template.ini"
+            }
+          ]
         },
         {
-          "match": "\\.(x|y|z|dir|speed|maxMoveSpeed|size|teamId|id|builtAmount|hp|maxHp|maxShield|maxEnergy|height|ammo|energy|shield|kills|isFlying|isMoving|underwater|flying|completed)\\b",
-          "name": "variable.other.property.logic.ini"
+          "begin": "%\\{",
+          "end": "(?=\"\"\")|\\}",
+          "name": "meta.interpolation.runtime.ini",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.section.interpolation.begin.ini"
+            }
+          },
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.section.interpolation.end.ini"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#blockInterpolations"
+            },
+            {
+              "include": "#blockStrings"
+            },
+            {
+              "include": "#interpolationMath"
+            },
+            {
+              "include": "#logicExpression"
+            }
+          ]
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "begin": "(?<!\\w)\"",
+          "end": "$|\"",
+          "name": "string.quoted.double.ini",
+          "patterns": [
+            {
+              "match": "\\\\.",
+              "name": "constant.character.escape.ini"
+            },
+            {
+              "include": "#interpolations"
+            }
+          ]
         },
         {
-          "match": "\\b(distance|distanceSquared|min|max|sin|cos|rnd|direction|squareRoot|int|length)(?=\\()",
+          "begin": "(?<!\\w)'",
+          "end": "$|'",
+          "name": "string.quoted.single.ini",
+          "patterns": [
+            {
+              "match": "\\\\.",
+              "name": "constant.character.escape.ini"
+            },
+            {
+              "include": "#interpolations"
+            }
+          ]
+        }
+      ]
+    },
+    "blockStrings": {
+      "patterns": [
+        {
+          "begin": "(?<!\\w)\"",
+          "end": "(?=\"\"\")|\"",
+          "name": "string.quoted.double.ini",
+          "patterns": [
+            {
+              "match": "\\\\.",
+              "name": "constant.character.escape.ini"
+            },
+            {
+              "include": "#blockInterpolations"
+            }
+          ]
+        },
+        {
+          "begin": "(?<!\\w)'",
+          "end": "(?=\"\"\")|'",
+          "name": "string.quoted.single.ini",
+          "patterns": [
+            {
+              "match": "\\\\.",
+              "name": "constant.character.escape.ini"
+            },
+            {
+              "include": "#blockInterpolations"
+            }
+          ]
+        }
+      ]
+    },
+    "interpolationMath": {
+      "patterns": [
+        {
+          "match": "\\b(?:sqrt|tan)(?=\\s*\\()",
           "name": "support.function.math.logic.ini"
         },
         {
-          "match": "\\b(nearestUnit|globalSearchForFirstUnit|attachment|transporting|numberOfUnitsInTeam|hasUnitInTeam|readUnitMemory|createMarker)(?=\\()",
-          "name": "support.function.unit.logic.ini"
+          "match": "\\^",
+          "name": "keyword.operator.arithmetic.logic.ini"
+        }
+      ]
+    },
+    "boolean": {
+      "match": "\\b(?i:true|false)\\b",
+      "name": "constant.language.boolean.ini"
+    },
+    "numeric": {
+      "match": "(?<![\\w.])[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[eE][+-]?\\d+)?\\b|\\b(?:NaN|Infinity)\\b",
+      "name": "constant.numeric.ini"
+    },
+    "logicExpression": {
+      "patterns": [
+        {
+          "include": "#strings"
         },
         {
-          "match": "\\b(and|or|not)\\b",
+          "match": "(?<![\\w.])[+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+)(?:[eE][+-]?\\d+)?(?:ms|s)\\b",
+          "name": "constant.numeric.time.ini"
+        },
+        {
+          "include": "#numeric"
+        },
+        {
+          "include": "#boolean"
+        },
+        {
+          "match": "\\b(?i:if)\\b",
+          "name": "keyword.control.conditional.ini"
+        },
+        {
+          "match": "\\b(?i:and|or|not)\\b",
           "name": "keyword.operator.logical.logic.ini"
         },
         {
-          "match": "(<=|>=|<|>|==|!=|=|\\+|-|/|\\*|%)",
+          "match": "\\b(?:memory|resource)\\.\\w+",
+          "name": "variable.language.logic.ini"
+        },
+        {
+          "match": "\\b(?i:activeWaypointTarget|ammo|ammoIncludingQueued|attachment|attacking|builtAmount|completed|contains|cos|createMarker|customTarget1|customTarget2|customTimer|debug|debugPassthrough|dir|direction|directionBetween|distance|distanceBetween|distanceBetweenSquared|distanceSquared|energy|energyIncludingQueued|eventData|eventSource|get|getAsMarker|getOffsetAbsolute|getOffsetRelative|globalSearchForFirstUnit|globalTeamTags|hasActiveWaypoint|hasFlag|hasParent|hasResources|hasTakenDamage|hasUnitInTeam|height|hp|id|int|isAmmoEmpty|isAtGroundHeight|isAtTopSpeed|isAttacking|isControlledByAI|isEnergyEmpty|isEnergyFull|isEnergyRecharging|isFlying|isInMap|isInWater|isMoving|isOnNeutralTeam|isOverClift|isOverLiquid|isOverOpenLand|isOverPassableTile|isOverwater|isReversing|isUnderwater|kills|lastConverted|lastDamagedBy|length|lowercase|mapHeight|mapWidth|max|maxEnergy|maxHp|maxMoveSpeed|maxShield|memory|min|nearestUnit|noUnitInTeam|nukesEnabled|nullUnit|numberOfAttachedUnits|numberOfQueuedWaypoints|numberOfUnitsInAggressiveTeam|numberOfUnitsInAllTeams|numberOfUnitsInAllyNotOwnTeam|numberOfUnitsInAllyTeam|numberOfUnitsInEnemyTeam|numberOfUnitsInNeutralTeam|numberOfUnitsInTeam|parent|playerName|priceCredits|queueSize|readUnitMemory|resource|rnd|select|shield|sin|speed|squareRoot|str|substring|tags|teamDefeatedTech|teamId|teamName|teamVictory|teamWipedOut|thisActionTarget|timeAlive|transporting|transportingCount|transportingUnitWithTags|uppercase|x|y|z)(?=\\s*\\()",
+          "name": "support.function.logic.ini"
+        },
+        {
+          "match": "\\b(?i:activeWaypointTarget|attachment|attacking|customTarget1|customTarget2|eventSource|game|getAsMarker|getOffsetAbsolute|getOffsetRelative|globalSearchForFirstUnit|index|lastDamagedBy|nearestUnit|null|nullUnit|parent|self|thisActionTarget|transporting)\\b",
+          "name": "variable.language.logic.ini"
+        },
+        {
+          "match": "(?<=\\.)(?i:ammo|ammoIncludingQueued|builtAmount|completed|customTimer|dir|energy|energyIncludingQueued|flying|globalTeamTags|hasActiveWaypoint|hasFlag|hasParent|hasResources|hasTakenDamage|hasUnitInTeam|height|hp|id|isAmmoEmpty|isAtGroundHeight|isAtTopSpeed|isAttacking|isControlledByAI|isEnergyEmpty|isEnergyFull|isEnergyRecharging|isFlying|isInMap|isInWater|isMoving|isOnNeutralTeam|isOverClift|isOverLiquid|isOverOpenLand|isOverPassableTile|isOverwater|isResourceLargerThan|isReversing|isUnderwater|kills|lastConverted|mapHeight|mapWidth|maxEnergy|maxHp|maxMoveSpeed|maxShield|noUnitInTeam|nukesEnabled|numberOfAttachedUnits|numberOfQueuedWaypoints|numberOfUnitsInAllyNotOwnTeam|numberOfUnitsInAllyTeam|numberOfUnitsInEnemyTeam|numberOfUnitsInTeam|playerName|priceCredits|queueSize|readUnitMemory|resource|shield|size|speed|tags|teamDefeatedTech|teamId|teamName|teamVictory|teamWipedOut|timeAlive|transportingCount|transportingUnitWithTags|underwater|x|y|z)\\b",
+          "name": "variable.other.property.logic.ini"
+        },
+        {
+          "match": "<=|>=|==|!=|[<>=]",
           "name": "keyword.operator.comparison.logic.ini"
         },
         {
-          "match": "\\b(true|false|if)\\b",
-          "name": "constant.language.boolean.logic.ini"
-        },
-        {
-          "match": "\\b(select)(?=\\()",
-          "name": "support.function.control.logic.ini"
-        }
-      ]
-    },
-    "filePath": {
-      "patterns": [
-        {
-          "match": "\\b(ROOT:)?[^\\s,]+\\.(ini|txt|template|png|jpg|jpeg|ogg|wav|mp3)\\b",
-          "name": "string.other.filepath.ini"
-        }
-      ]
-    },
-    "customVariable": {
-      "patterns": [
-        {
-          "match": "\\$\\{[^}]+\\}",
-          "name": "variable.other.placeholder.ini"
-        },
-        {
-          "match": "\\bmemory\\.\\w+\\b",
-          "name": "variable.other.memory.ini"
-        },
-        {
-          "match": "\\bresource\\.\\w+\\b",
-          "name": "variable.other.resource.ini"
+          "match": "[-+/*%]",
+          "name": "keyword.operator.arithmetic.logic.ini"
         }
       ]
     }

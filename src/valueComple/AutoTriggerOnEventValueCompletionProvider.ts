@@ -39,24 +39,13 @@ export class AutoTriggerOnEventValueCompletionProvider extends BaseValueCompleti
     );
 
     // 为带参数的事件创建代码片段
-    const enhancedItems = items.map((item) => {
+    for (const item of items) {
       const label = typeof item.label === "string" ? item.label : item.label.label;
-      if (label.includes('(withActionTag="#")')) {
-        item.insertText = new vscode.SnippetString('queueItemAdded(withActionTag="$1")');
-        item.label = 'queueItemAdded(withActionTag="#")';
-      } else if (label.includes('(withTag="#")')) {
-        if (label.includes("tookDamage")) {
-          item.insertText = new vscode.SnippetString('tookDamage(withTag="$1")');
-          item.label = 'tookDamage(withTag="#")';
-        } else if (label.includes("newMessage")) {
-          item.insertText = new vscode.SnippetString('newMessage(withTag="$1")');
-          item.label = 'newMessage(withTag="#")';
-        }
+      if (label.includes('="#"')) {
+        item.insertText = new vscode.SnippetString(label.replace('"#"', '"$1"'));
       }
-      return item;
-    });
-
-    return enhancedItems;
+    }
+    return items;
   }
 
   /**

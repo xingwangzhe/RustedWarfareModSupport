@@ -15,11 +15,12 @@ export function createImageMarkdownWithPath(absPath: string): vscode.MarkdownStr
     const markdown = new vscode.MarkdownString();
 
     // 添加路径信息
-    markdown.appendMarkdown(`**Path:** \`${absPath}\`\n\n`);
+    markdown.appendMarkdown("**Path:** ");
+    markdown.appendText(absPath);
+    markdown.appendMarkdown("\n\n");
 
     // 添加图片预览
     markdown.appendMarkdown(`![](${uri.toString()})`);
-    markdown.isTrusted = true;
 
     return markdown;
   } catch {

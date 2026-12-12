@@ -1,137 +1,89 @@
 import * as vscode from "vscode";
-import { SectionProperty } from "@/common/types";
-import * as fs from "fs";
-import * as path from "path";
-import { PathCompatibilityUtils } from "@/common/pathCompatibility";
+import * as fs from "node:fs/promises";
+import * as path from "node:path";
 import { BaseValueCompletionProvider } from "@/valueComple/BaseValueCompletionProvider";
-import { resolveImagePath } from "@/common/imagePathResolver";
 import { createImageMarkdownWithPath } from "@/common/imageHover";
-import { getSectionProperties } from "@/dataProcessor";
-import { debugLog } from "@/common/perfLogger";
+import { findNearestModRoot } from "@/common/imagePathResolver";
 import { IMAGE_EXTENSIONS } from "@/common/constants";
+import { parseKvLineWithOffsets } from "@/common/kvLine";
+import { tokenRange } from "@/valueComple/completionContext";
 
 export class ImageValueCompletionProvider extends BaseValueCompletionProvider {
-  protected provideValueCompletionItems(
+  protected async provideValueCompletionItems(
     document: vscode.TextDocument,
     position: vscode.Position,
-    propertyName: string,
-    sectionName: string,
-  ): vscode.ProviderResult<vscode.CompletionItem[] | vscode.CompletionList> {
-    // 获取节属性以检查属性类型
-    const sectionProperties = getSectionProperties(sectionName);
-    const property = sectionProperties.find((prop: SectionProperty) => prop.name === propertyName);
-
-    if (!property) {
+    property: string,
+  ) {
+    if (document.uri.scheme !== "file") {
       return [];
     }
-
-    // 仅在属性类型为 file (image) 或 name 包含 image 的时候生效
-    const type = (property.type || "").toLowerCase();
-    if (!(type.includes("image") || property.name.toLowerCase().includes("image"))) {
+    const prefix = document.lineAt(position.line).text.slice(0, position.character);
+    const parsed = parseKvLineWithOffsets(prefix);
+    if (!parsed) {
       return [];
     }
-
-    // 获取当前文档目录
+    const raw = prefix.slice(parsed.valueStart);
+    const fileList = property === "copyFrom";
+    const typed = (fileList ? raw.slice(raw.lastIndexOf(",") + 1) : raw)
+      .trimStart()
+      .replace(/^["']/, "");
+    const start = prefix.length - typed.length;
+    const rooted = /^ROOT:/i.test(typed);
     const docDir = path.dirname(document.fileName);
-
-    // 支持的图片扩展
-    const exts = IMAGE_EXTENSIONS;
-
-    const items: vscode.CompletionItem[] = [];
-
-    try {
-      // 列出当前目录下的文件
-      if (fs.existsSync(docDir)) {
-        const files = fs.readdirSync(docDir);
-        for (const f of files) {
-          const lower = f.toLowerCase();
-          if ([...exts].some((e) => lower.endsWith(e))) {
-            const it = new vscode.CompletionItem(f, vscode.CompletionItemKind.File);
-            it.detail = "image";
-
-            // 解析图片路径并创建预览
-            const fullPath = path.join(docDir, f);
-            debugLog(
-              `[DEBUG] ImageCompletion - filename: ${f}, fullPath: ${fullPath}, exists: ${fs.existsSync(
-                fullPath,
-              )}`,
-            );
-            if (fs.existsSync(fullPath)) {
-              // 使用公共函数创建包含路径和图片预览的MarkdownString
-              const imageMarkdown = createImageMarkdownWithPath(fullPath);
-
-              if (imageMarkdown) {
-                debugLog(`[DEBUG] ImageCompletion - setting image documentation directly`);
-                it.documentation = imageMarkdown;
-              } else {
-                debugLog(`[DEBUG] ImageCompletion - failed to create markdown, fallback to text`);
-                it.documentation = new vscode.MarkdownString("Image file in current folder");
-              }
-            } else {
-              debugLog(`[DEBUG] ImageCompletion - file not found, fallback to text`);
-              it.documentation = new vscode.MarkdownString("Image file in current folder");
-            }
-
-            items.push(it);
-          }
-        }
-      }
-
-      // 尝试 workspace 根目录（ROOT: 映射）
-      const workspaceFolders = vscode.workspace.workspaceFolders || [];
-      if (workspaceFolders.length > 0) {
-        const wf = workspaceFolders[0].uri.fsPath;
-        if (fs.existsSync(wf)) {
-          const files = fs.readdirSync(wf);
-          for (const f of files) {
-            const lower = f.toLowerCase();
-            if ([...exts].some((e) => lower.endsWith(e))) {
-              // 使用PathCompatibilityUtils生成跨平台路径建议
-              const suggestions = PathCompatibilityUtils.createPathSuggestions("ROOT:", f);
-
-              for (const suggestion of suggestions) {
-                const it = new vscode.CompletionItem(suggestion, vscode.CompletionItemKind.File);
-                it.detail = "image (workspace root)";
-
-                // 解析图片路径并创建预览
-                const resolvedPath = resolveImagePath(suggestion, document);
-                debugLog(
-                  `[DEBUG] ImageCompletion - suggestion: ${suggestion}, resolvedPath: ${resolvedPath}`,
-                );
-                if (resolvedPath && fs.existsSync(resolvedPath)) {
-                  // 使用公共函数创建包含路径和图片预览的MarkdownString
-                  const imageMarkdown = createImageMarkdownWithPath(resolvedPath);
-
-                  if (imageMarkdown) {
-                    debugLog(`[DEBUG] ImageCompletion - setting image documentation directly`);
-                    it.documentation = imageMarkdown;
-                  } else {
-                    debugLog(
-                      `[DEBUG] ImageCompletion - failed to create markdown, fallback to text`,
-                    );
-                    it.documentation = new vscode.MarkdownString(
-                      `Image file in workspace root\nPath: ${suggestion}`,
-                    );
-                  }
-                } else {
-                  debugLog(
-                    `[DEBUG] ImageCompletion - no resolved path or file not found, fallback to text`,
-                  );
-                  it.documentation = new vscode.MarkdownString(
-                    `Image file in workspace root\nPath: ${suggestion}`,
-                  );
-                }
-
-                items.push(it);
-              }
-            }
-          }
-        }
-      }
-    } catch (error) {
-      console.error("ImageValueCompletionProvider error:", error);
+    const modRoot = findNearestModRoot(docDir);
+    const partial = typed.replace(/^ROOT:[/\\]*/i, "").replaceAll("\\", "/");
+    const slash = partial.lastIndexOf("/");
+    const directory = partial.slice(0, slash + 1);
+    const prefixName = partial.slice(slash + 1);
+    if (path.isAbsolute(directory) || partial.includes(":")) {
+      return [];
     }
-
+    const folders = [];
+    if (!rooted) {
+      folders.push({ root: docDir, prefix: "" });
+    }
+    if (modRoot && (rooted || !typed)) {
+      folders.push({ root: modRoot, prefix: "ROOT:" });
+    }
+    const range = tokenRange(document, position, start, /^[^\s,"']*/);
+    const items = [];
+    for (const folder of folders) {
+      const dir = path.resolve(folder.root, directory);
+      try {
+        for (const entry of await fs.readdir(dir, { withFileTypes: true })) {
+          const isFolder = entry.isDirectory();
+          if (!isFolder) {
+            if (!entry.isFile()) {
+              continue;
+            }
+            const extension = path.extname(entry.name).toLowerCase();
+            if (
+              fileList
+                ? ![".ini", ".template", ".txt"].includes(extension)
+                : !IMAGE_EXTENSIONS.has(extension)
+            ) {
+              continue;
+            }
+          }
+          if (!entry.name.toLowerCase().startsWith(prefixName.toLowerCase())) {
+            continue;
+          }
+          const label = folder.prefix + directory + entry.name + (isFolder ? "/" : "");
+          const item = new vscode.CompletionItem(
+            label,
+            isFolder ? vscode.CompletionItemKind.Folder : vscode.CompletionItemKind.File,
+          );
+          item.range = range;
+          if (!isFolder && !fileList) {
+            item.documentation =
+              createImageMarkdownWithPath(path.join(dir, entry.name)) ?? undefined;
+          }
+          items.push(item);
+        }
+      } catch {
+        // An incomplete directory or a directory removed since typing has no candidates.
+      }
+    }
     return items;
   }
 }

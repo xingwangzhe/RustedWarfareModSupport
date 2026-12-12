@@ -24,13 +24,18 @@ describe("matchBaseSection", () => {
     expect(matchBaseSection("arm_weapon")).toBe("leg_arm");
   });
 
-  it("特殊冒号格式", () => {
-    expect(matchBaseSection("spawnUnits:LIST")).toBe("spawnUnits");
-    expect(matchBaseSection("spawnProjectiles:LIST")).toBe("spawnProjectiles");
+  it("参考表值类别不映射成节族", () => {
+    for (const [category, family] of [
+      ["spawnUnits:LIST", "spawnUnits"],
+      ["spawnProjectiles:LIST", "spawnProjectiles"],
+      ["Prices/Resources", "prices"],
+      ["logicBoolean_", "logicBoolean"],
+    ]) {
+      expect(isBaseSection(category, family)).toBe(false);
+    }
   });
 
   it("特殊完全匹配", () => {
-    expect(matchBaseSection("Prices/Resources")).toBe("prices");
     expect(matchBaseSection("global_resource")).toBe("global_resource");
     expect(matchBaseSection("canBuild")).toBe("canBuild");
   });

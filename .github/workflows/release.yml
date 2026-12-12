@@ -1,99 +1,57 @@
-name: Manual Build and Release
+name: Build and release VSIX
 
 on:
   workflow_dispatch:
     inputs:
       create_release:
-        description: "Create release draft"
-        required: false
+        description: Publish the package as the latest GitHub release
+        required: true
         default: false
         type: boolean
 
 permissions:
-  contents: write
-  actions: read
-  checks: write
-  issues: read
-  pull-requests: read
+  contents: read
 
 jobs:
   build:
     runs-on: ubuntu-latest
-
+    timeout-minutes: 20
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@v2
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: latest
-
-      - name: Install dependencies
-        run: bun install
-
-      - name: Build & Package extension (type-check, lint, bundle, vsix)
-        run: bun run package:vsix
-
-      - name: Capture VSIX filename
-        id: vsix
+          bun-version: 1.4.5
+      - run: bun install --frozen-lockfile
+      - run: bun run package:vsix
+      - run: bun run test
+      - name: Check out the pinned MCP reference
+        uses: actions/checkout@v7
+        with:
+          repository: GMBOXMOD/rw-modding-mcp
+          ref: f68352dac39f52d658f746145e216d0c35557b1a
+          path: .mcp-reference
+          persist-credentials: false
+      - run: bun run check:mcp .mcp-reference
+      - name: Test packaged extension on the minimum supported VS Code
         run: |
-          VSIX_FILE=$(ls -1 *.vsix | head -n 1)
-          if [ -z "$VSIX_FILE" ]; then
-            echo "VSIX package not found" >&2
-            exit 1
-          fi
-          echo "file=$VSIX_FILE" >> "$GITHUB_OUTPUT"
-          echo "VSIX file: $VSIX_FILE"
-
-      - name: Upload VSIX as artifact
-        uses: actions/upload-artifact@v7
+          unzip -q "$(jq -r '.name + "-" + .version' package.json).vsix" -d "$RUNNER_TEMP/vsix"
+          VSCODE_TEST_EXTENSION_PATH="$RUNNER_TEMP/vsix/extension" \
+          VSCODE_TEST_VERSION="$(jq -r '.engines.vscode | ltrimstr("^")' package.json)" \
+          xvfb-run -a bun run test:host
+      - uses: actions/upload-artifact@v7
         with:
           name: rustedwarfare-mod-support
-          path: ${{ steps.vsix.outputs.file }}
-
-      - name: Extract version from package.json
-        if: github.event.inputs.create_release == 'true'
-        id: extract_version
-        run: |
-          VERSION=$(jq -r '.version' package.json)
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-          echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
-          echo "Extension version: v$VERSION"
-
-      - name: Create Release Draft
-        if: github.event.inputs.create_release == 'true'
-        uses: softprops/action-gh-release@v3
-        with:
-          tag_name: ${{ steps.extract_version.outputs.tag }}
-          name: Release v${{ steps.extract_version.outputs.version }}
-          draft: true
-          prerelease: false
-          files: ${{ steps.vsix.outputs.file }}
-          body: |
-            ## What's Changed
-
-            ### Features
-            - 
-
-            ### Bug Fixes
-            - 
-
-            ### Other Changes
-            - 
-
-            **Full Changelog**: https://github.com/${{ github.repository }}/compare/...
-
-            ## Installation
-
-            1. Download the `.vsix` file from the assets below
-            2. Open VS Code
-            3. Run command: `Extensions: Install from VSIX...`
-            4. Select the downloaded file
-
-            Or install via command line:
-            ```bash
-            code --install-extension rustedwarfaremodsupport-${{ steps.extract_version.outputs.version }}.vsix
-            ```
+          path: "*.vsix"
+          if-no-files-found: error
+      - name: Publish latest release
+        if: inputs.create_release
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(jq -r .version package.json)
+          awk -v heading="## [$version] " 'index($0,heading)==1 {found=1; next} found && /^## / {exit} found {print}' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          test -s "$RUNNER_TEMP/notes.md"
+          gh release create "v$version" *.vsix --target "$GITHUB_SHA" --latest \
+            --title "Release v$version" --notes-file "$RUNNER_TEMP/notes.md"
+    permissions:
+      contents: write

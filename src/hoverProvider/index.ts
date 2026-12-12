@@ -6,5 +6,4 @@
 export { RustedWarfareHoverProvider } from "@/hoverProvider/hoverProvider";
 export { HoverDetectors } from "@/hoverProvider/detectors";
 export { HoverCreators } from "@/hoverProvider/creators";
-export { HoverUtils } from "@/hoverProvider/utils";
 export * from "@/hoverProvider/types";

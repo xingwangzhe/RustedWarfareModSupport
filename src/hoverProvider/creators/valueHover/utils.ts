@@ -95,14 +95,7 @@ function findLogicBooleanFunction(inputValue: string, data: ValueItem[]): ValueI
       }
     }
 
-    // 2. 模糊匹配：查找包含输入字符串的项目
-    for (const item of data) {
-      if (item.name.includes(inputBase) && item.name.startsWith("self.")) {
-        return item;
-      }
-    }
-
-    // 3. 反向匹配：输入可能是标准函数名的简化版
+    // 反向匹配：输入可能是标准函数名的简化版
     const possibleMatches = [
       `self.${inputBase}`,
       `self.${inputBase}()`,

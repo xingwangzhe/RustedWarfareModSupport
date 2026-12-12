@@ -21,6 +21,11 @@
       "example": "fireTurretXAtGround_onlyOverPassableTileOf: LAND"
     },
     {
+      "name": "WATER",
+      "description": "data.value.movementType.WATER",
+      "example": "fireTurretXAtGround_onlyOverPassableTileOf: WATER"
+    },
+    {
       "name": "HOVER",
       "description": "data.value.fireturretxatground_onlyoverpassabletileof.hover",
       "version": "1.13.3-1.15p9",
@@ -39,10 +44,10 @@
       "example": "fireTurretXAtGround_onlyOverPassableTileOf: OVER_CLIFF"
     },
     {
-      "name": "OVER_WATER_CLIFF",
-      "description": "data.value.fireturretxatground_onlyoverpassabletileof.over_water_cliff",
+      "name": "OVER_CLIFF_WATER",
+      "description": "data.value.movementType.OVER_CLIFF_WATER",
       "version": "1.13.3-1.15p9",
-      "example": "fireTurretXAtGround_onlyOverPassableTileOf: OVER_WATER_CLIFF"
+      "example": "fireTurretXAtGround_onlyOverPassableTileOf: OVER_CLIFF_WATER"
     }
   ]
 }

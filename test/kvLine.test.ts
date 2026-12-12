@@ -12,10 +12,10 @@ describe("parseKvLine", () => {
     expect(kv).toEqual({ leading: "", key: "health", separator: "=", value: "100", comment: "" });
   });
 
-  it("提取尾随注释（尾随空格归独立捕获组）", () => {
+  it("行尾 # 属于键值内容", () => {
     const kv = parseKvLine("name: mymod   # 注释");
-    expect(kv?.value).toBe("mymod");
-    expect(kv?.comment).toBe("# 注释");
+    expect(kv?.value).toBe("mymod   # 注释");
+    expect(kv?.comment).toBe("");
   });
 
   it("保留前导空白", () => {

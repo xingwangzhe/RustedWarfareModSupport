@@ -5,126 +5,154 @@
     {
       "name": "created",
       "type": "event",
-      "description": "data.value.autotriggeronevent.created.description",
+      "description": "The unit is created.",
       "version": "1.13.3-1.15p9",
       "example": "autoTriggerOnEvent: created"
     },
     {
       "name": "completeAndActive",
       "type": "event",
-      "description": "data.value.autotriggeronevent.completeandactive.description",
+      "description": "The unit finishes construction and becomes active.",
       "version": "1.13.3-1.15p9",
       "example": "autoTriggerOnEvent: completeAndActive"
     },
     {
       "name": "destroyed",
       "type": "event",
-      "description": "data.value.autotriggeronevent.destroyed.description",
+      "description": "The unit is destroyed.",
       "version": "1.13.3-1.15p9",
       "example": "autoTriggerOnEvent: destroyed"
     },
     {
       "name": "killedAnyUnit",
       "type": "event",
-      "description": "data.value.autotriggeronevent.killedanyunit.description",
+      "description": "This unit kills another unit.",
       "version": "1.13.3-1.15p9",
       "example": "autoTriggerOnEvent: killedAnyUnit"
     },
     {
       "name": "queuedUnitFinished",
       "type": "event",
-      "description": "data.value.autotriggeronevent.queuedunitfinished.description",
+      "description": "Production of a queued unit finishes.",
       "version": "1.13.3-1.15p9",
       "example": "autoTriggerOnEvent: queuedUnitFinished"
     },
     {
+      "name": "queueItemAdded",
+      "type": "event",
+      "description": "An item enters the unit’s queue.",
+      "version": "1.13.3-1.15p9",
+      "example": "autoTriggerOnEvent: queueItemAdded"
+    },
+    {
       "name": "queueItemAdded(withActionTag=\"#\")",
       "type": "event",
-      "description": "data.value.autotriggeronevent.queueitemadded.description",
+      "description": "An item enters the unit’s queue.",
       "version": "1.13.3-1.15p9",
       "example": "autoTriggerOnEvent: queueItemAdded(withActionTag=\"actionFire\")"
     },
     {
+      "name": "queueItemCancelled",
+      "type": "event",
+      "description": "A queued item is cancelled.",
+      "version": "1.13.3-1.15p9",
+      "example": "autoTriggerOnEvent: queueItemCancelled"
+    },
+    {
       "name": "queueItemCancelled(withActionTag=\"#\")",
       "type": "event",
-      "description": "data.value.autotriggeronevent.queueitemcancelled.description",
+      "description": "A queued item is cancelled.",
       "version": "1.13.3-1.15p9",
       "example": "autoTriggerOnEvent: queueItemCancelled(withActionTag=\"actionFire\")"
     },
     {
       "name": "teleported",
       "type": "event",
-      "description": "data.value.autotriggeronevent.teleported.description",
+      "description": "The unit teleports.",
       "version": "1.13.3-1.15p9",
       "example": "autoTriggerOnEvent: teleported"
     },
     {
       "name": "touchTargetSuccess",
       "type": "event",
-      "description": "data.value.autotriggeronevent.touchtargetsuccess.description",
+      "description": "A touch-target waypoint succeeds.",
       "version": "1.13.3-1.15p9",
       "example": "autoTriggerOnEvent: touchTargetSuccess"
     },
     {
       "name": "newWaypointGivenByPlayer",
       "type": "event",
-      "description": "data.value.autotriggeronevent.newwaypointgivenbyplayer.description",
+      "description": "A player gives the unit a waypoint.",
       "version": "1.13.3-1.15p9",
       "example": "autoTriggerOnEvent: newWaypointGivenByPlayer"
     },
     {
       "name": "teamChanged",
       "type": "event",
-      "description": "data.value.autotriggeronevent.teamchanged.description",
+      "description": "The unit changes team.",
       "version": "1.13.3-1.15p9",
       "example": "autoTriggerOnEvent: teamChanged"
     },
     {
       "name": "transportingNewUnit",
       "type": "event",
-      "description": "data.value.autotriggeronevent.transportingnewunit.description",
+      "description": "Another unit boards this transport.",
       "version": "1.13.3-1.15p9",
       "example": "autoTriggerOnEvent: transportingNewUnit"
     },
     {
       "name": "transportUnloadedOrRemovedUnit",
       "type": "event",
-      "description": "data.value.autotriggeronevent.transportunloadedorremovedunit.description",
+      "description": "A carried unit leaves this transport.",
       "version": "1.13.3-1.15p9",
       "example": "autoTriggerOnEvent: transportUnloadedOrRemovedUnit"
     },
     {
+      "name": "tookDamage",
+      "type": "event",
+      "description": "The unit receives damage.",
+      "version": "1.13.3-1.15p9",
+      "example": "autoTriggerOnEvent: tookDamage"
+    },
+    {
       "name": "tookDamage(withTag=\"#\")",
       "type": "event",
-      "description": "data.value.autotriggeronevent.tookdamage.description",
+      "description": "The unit receives damage.",
       "version": "1.13.3-1.15p9",
       "example": "autoTriggerOnEvent: tookDamage(withTag=\"damageTag\")"
     },
     {
+      "name": "newMessage",
+      "type": "event",
+      "description": "The unit receives a message.",
+      "version": "1.13.3-1.15p9",
+      "example": "autoTriggerOnEvent: newMessage"
+    },
+    {
       "name": "newMessage(withTag=\"#\")",
       "type": "event",
-      "description": "data.value.autotriggeronevent.newmessage.description",
+      "description": "The unit receives a message.",
       "version": "1.13.3-1.15p9",
       "example": "autoTriggerOnEvent: newMessage(withTag=\"messageTag\")"
     },
     {
       "name": "enteredTransport",
       "type": "event",
-      "description": "data.value.autotriggeronevent.enteredtransport.description",
+      "description": "This unit boards a transport.",
       "version": "1.13.3-1.15p9",
       "example": "autoTriggerOnEvent: enteredTransport"
     },
     {
       "name": "leftTransport",
       "type": "event",
-      "description": "data.value.autotriggeronevent.lefttransport.description",
+      "description": "This unit leaves its transport.",
       "version": "1.13.3-1.15p9",
       "example": "autoTriggerOnEvent: leftTransport"
     },
     {
       "name": "attachmentRemoved",
       "type": "event",
-      "description": "data.value.autotriggeronevent.attachmentremoved.description",
+      "description": "An attachment is removed from the unit.",
       "version": "1.13.3-1.15p9",
       "example": "autoTriggerOnEvent: attachmentRemoved"
     }

@@ -1,0 +1,29 @@
+[core]
+name:mcpFormatProbe
+displayText: Format probe
+displayText_zh: 格式检查
+price=100
+maxHp: 100
+mass: 100
+radius: 8
+@memory counter:float
+
+[graphics]
+image: SHARED:blank.png
+
+[attack]
+canAttack:false
+
+[movement]
+movementType: NONE
+
+[hiddenAction_initialize]
+autoTriggerOnEvent: created
+setUnitMemory: """
+counter = 1
+"""
+
+[action_status]
+displayType: infoOnly
+text: Counter %{memory.counter}
+text_zh: 计数 %{memory.counter}
